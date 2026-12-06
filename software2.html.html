@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>সংগঠনের আর্থিক হিসাব ও বিকাশ/নগদ ভেরিফিকেশন সফটওয়্যার</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--primary:#e2136e;--primary-dark:#b80d57;--secondary:#0f766e;--secondary-dark:#0d5c56;--accent-blue:#0284c7;--bg-gradient:radial-gradient(circle at top right,#fce7f3 0%,#eef2f7 45%,#e6f4f1 100%);--card-bg:#fff;--text-dark:#1e293b;--text-muted:#64748b;--shadow-3d:0 12px 24px -8px rgba(15,23,42,.12);--shadow-3d-hover:0 18px 30px -10px rgba(15,23,42,.18)}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Hind Siliguri',sans-serif}
+body{background:var(--bg-gradient);min-height:100vh;color:var(--text-dark);padding:20px}
+.container{max-width:1360px;margin:0 auto}
+#loginPageWrapper{min-height:calc(100vh - 40px);display:flex;align-items:center;justify-content:center}
+.login-shell{width:100%;max-width:960px;display:grid;grid-template-columns:1fr 1fr;gap:25px}
+@media(max-width:768px){.login-shell{grid-template-columns:1fr}}
+.login-banner,.header{background:linear-gradient(135deg,var(--primary) 0%,#9d174d 55%,#581c87 100%);color:#fff;padding:24px 25px;border-radius:20px;box-shadow:var(--shadow-3d);text-align:center;border:1px solid rgba(255,255,255,.22)}
+.login-banner{margin-bottom:22px}.header{margin-bottom:24px}
+.login-banner h1,.header h1{font-size:27px;font-weight:700;margin-bottom:6px;text-shadow:0 2px 6px rgba(0,0,0,.2)}
+.login-banner p,.header p{font-size:15.5px;opacity:.95}
+.header-edit-hint{display:inline-block;margin-top:8px;font-size:12.5px;background:rgba(255,255,255,.15);padding:3px 12px;border-radius:12px}
+.saved-creds-box{margin-top:20px;padding-top:15px;border-top:2px dashed #e2e8f0}
+.saved-creds-title{font-size:15px;font-weight:700;margin-bottom:10px}
+.cred-chip-list{display:flex;flex-wrap:wrap;gap:8px}
+.cred-item{display:inline-flex;align-items:center;gap:7px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:6px 11px;font-size:14px}
+.cred-use-btn,.cred-del-btn{color:#fff;border:none;border-radius:6px;padding:3px 8px;font-size:12px;font-weight:600;cursor:pointer}
+.cred-use-btn{background:var(--secondary)}.cred-use-btn:hover{background:var(--secondary-dark)}
+.cred-del-btn{background:#ef4444}.cred-del-btn:hover{background:#dc2626}
+.login-msg{margin-top:12px;padding:10px 14px;border-radius:10px;font-size:14px;font-weight:600;display:none}
+.login-msg.error{display:block;background:#fef2f2;border:1px solid #ef4444;color:#991b1b}
+.login-msg.success{display:block;background:#ecfdf5;border:1px solid #10b981;color:#065f46}
+#mainSoftwareWrapper{display:none}
+.header-top-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.live-clock-badge,.active-user-badge{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.26);color:#fff;padding:5px 14px;border-radius:20px;font-size:13.5px;font-weight:600}
+.top-right-controls,.action-btns{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.btn-logout{background:#0f172a;color:#fff;border:none;border-radius:9px;padding:6px 14px;font-size:14px;font-weight:700;cursor:pointer}
+.btn-logout:hover{background:#1e293b}
+.workspace-layout{display:grid;grid-template-columns:270px 1fr;gap:24px;align-items:start}
+@media(max-width:980px){.workspace-layout{grid-template-columns:1fr}.left-sidebar{position:static!important}}
+.left-sidebar{background:var(--card-bg);border-radius:18px;padding:18px 14px;box-shadow:var(--shadow-3d);border:1px solid #f1f5f9;position:sticky;top:20px}
+.sidebar-heading{font-size:14px;font-weight:700;color:var(--text-muted);padding:4px 12px 12px;border-bottom:2px solid #f1f5f9;margin-bottom:10px}
+.sidebar-menu-list{list-style:none;display:flex;flex-direction:column;gap:8px}
+.sidebar-nav-btn{width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:12px 14px;border-radius:12px;border:2px solid transparent;background:#f8fafc;color:var(--text-dark);font-size:15.5px;font-weight:700;cursor:pointer;transition:.18s}
+.sidebar-nav-btn:hover{background:#fdf2f8;border-color:#fbcfe8;color:var(--primary-dark)}
+.sidebar-nav-btn.active{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;box-shadow:0 6px 14px rgba(226,19,110,.28)}
+.serial-badge{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:8px;font-size:13px;font-weight:700;background:rgba(15,23,42,.08);flex-shrink:0}
+.sidebar-nav-btn.active .serial-badge{background:rgba(255,255,255,.24);color:#fff}
+.section-panel{display:none}.section-panel.active{display:block}
+.summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-bottom:24px}
+.stat-card{background:var(--card-bg);padding:20px;border-radius:18px;box-shadow:var(--shadow-3d);border-bottom:5px solid var(--secondary);transition:.2s}
+.stat-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-3d-hover)}
+.stat-card.bkash{border-bottom-color:var(--primary)}.stat-card.blue-card{border-bottom-color:var(--accent-blue)}
+.stat-card h3{font-size:15px;color:var(--text-muted);margin-bottom:8px;font-weight:600}
+.stat-card .amount{font-size:27px;font-weight:700}
+.stat-card .sub-note{font-size:12.5px;color:var(--text-muted);margin-top:5px}
+.quick-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:768px){.quick-grid-2{grid-template-columns:1fr}}
+.card{background:var(--card-bg);padding:24px;border-radius:18px;box-shadow:var(--shadow-3d);border:1px solid #f1f5f9;margin-bottom:22px}
+.card:last-child{margin-bottom:0}
+.card-title{font-size:20px;font-weight:700;margin-bottom:18px;padding-bottom:11px;border-bottom:2px solid #e2e8f0;color:var(--secondary);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.card-title.bkash-title{color:var(--primary)}
+.form-group{margin-bottom:15px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+@media(max-width:560px){.form-row{grid-template-columns:1fr}}
+label{display:block;font-weight:600;margin-bottom:5px;font-size:15px}
+input,select,textarea{width:100%;padding:11px 13px;border:2px solid #cbd5e1;border-radius:11px;font-size:15px;background:#fff}
+input[readonly],input:disabled{background:#f1f5f9;color:#475569;font-weight:700}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 4px rgba(226,19,110,.12)}
+.btn{width:100%;padding:13px 16px;border:none;border-radius:11px;font-size:16.5px;font-weight:700;color:#fff;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.22)}
+.btn:active{transform:translateY(3px)}
+.btn-primary{background:linear-gradient(135deg,var(--secondary),var(--secondary-dark))}
+.btn-bkash{background:linear-gradient(135deg,var(--primary),var(--primary-dark))}
+.btn-update{background:linear-gradient(135deg,var(--accent-blue),#0369a1)}
+.btn-reset{background:linear-gradient(135deg,#475569,#334155)}
+.btn-sm{padding:8px 14px;font-size:13.5px;width:auto;border-radius:9px}
+.table-count-pill{font-size:13.5px;font-weight:700;background:#f1f5f9;color:#334155;padding:4px 12px;border-radius:20px}
+.table-responsive{overflow-x:auto;border-radius:12px;border:1px solid #e2e8f0}
+table{width:100%;border-collapse:collapse;background:#fff}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid #e2e8f0;font-size:14.5px}
+th{background:#f8fafc;font-weight:700;white-space:nowrap}
+tr:hover{background:#f8fafc}
+.badge{padding:4px 10px;border-radius:20px;font-size:12.5px;font-weight:700;display:inline-block}
+.badge-bkash{background:#fce7f3;color:#be185d}.badge-nagad{background:#ffedd5;color:#c2410c}.badge-cash{background:#dcfce7;color:#15803d}
+.trx-code-pill{display:inline-block;background:#f1f5f9;border:1px solid #cbd5e1;color:#0f172a;padding:2px 8px;border-radius:6px;font-size:12.5px;font-weight:700;margin-top:3px}
+.trx-search-panel{background:linear-gradient(135deg,#fdf2f8,#f0fdfa);border:2px solid #f9a8d4;border-radius:14px;padding:14px;margin-bottom:14px}
+.trx-result-card{background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:12px;padding:13px 15px;margin-bottom:10px}
+.trx-result-card:last-child{margin-bottom:0}
+.trx-result-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.trx-result-meta{font-size:13.5px;color:var(--text-muted);line-height:1.5}
+.member-print-box{background:linear-gradient(135deg,#f0fdfa,#fdf2f8);border:2px dashed #0f766e;border-radius:14px;padding:16px;margin-top:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.member-print-box-info strong{display:block;font-size:16px;color:var(--text-dark);margin-bottom:3px}
+.member-print-box-info span{font-size:13.5px;color:var(--text-muted);display:block}
+.pdf-save-tip{margin-top:5px;font-size:12.5px;color:#0f766e;font-weight:600}
+.print-sheet-header{display:none;text-align:center;margin-bottom:14px;padding-bottom:10px;border-bottom:2px solid #1e293b}
+.print-sheet-header h2{font-size:21px;color:#0f172a;margin-bottom:4px}
+.print-sheet-header p{font-size:13.5px;color:#334155}
+#memberPrintOnlyTableWrap{display:none}
+.action-box-group{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.btn-edit{background:#0284c7;color:#fff;border:none;padding:5px 10px;border-radius:7px;cursor:pointer;font-size:12.5px;font-weight:700}
+.btn-delete{background:#ef4444;color:#fff;border:none;padding:5px 10px;border-radius:7px;cursor:pointer;font-size:12.5px;font-weight:700}
+.btn-msg{background:#7c3aed;color:#fff;border:none;padding:5px 10px;border-radius:7px;cursor:pointer;font-size:12.5px;font-weight:700}
+.btn-imo{background:#0ea5e9;color:#fff;border:none;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:700}
+.btn-whatsapp{background:#16a34a;color:#fff;border:none;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:700}
+.inline-edit-box{background:#eff6ff;border:2px solid #0284c7;border-radius:14px;padding:18px;margin-top:16px;display:none}
+.report-box-item{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.report-filter-panel{background:linear-gradient(135deg,#fdf2f8,#f0fdfa);border:2px solid #fbcfe8;border-radius:14px;padding:16px;margin-bottom:18px}
+.report-filter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:12px}
+.report-filter-actions{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.filtered-summary-bar{background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:12px;padding:12px 16px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;font-size:14.5px}
+.member-date-range-card{background:linear-gradient(135deg,#ecfdf5,#eff6ff);border:2px solid #6ee7b7;border-radius:14px;padding:16px;margin-bottom:18px;display:none}
+.member-date-range-title{font-size:16px;font-weight:700;color:#0f766e;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.member-range-stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.member-range-stat-box{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:12px 14px}
+.member-range-stat-box small{display:block;color:var(--text-muted);font-size:12.5px;margin-bottom:4px}
+.member-range-stat-box strong{font-size:17px;color:var(--text-dark)}
+.account-search-box{background:linear-gradient(135deg,#fdf2f8,#f0fdfa);border:2px solid #f9a8d4;padding:16px;border-radius:14px;margin-bottom:18px}
+.account-search-box label{color:var(--primary-dark);font-size:16px;margin-bottom:8px}
+.search-match-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.search-match-chip{background:#fff;border:1.5px solid #cbd5e1;border-radius:10px;padding:6px 12px;font-size:13.5px;font-weight:700;cursor:pointer;color:var(--text-dark)}
+.search-match-chip.active,.search-match-chip:hover{background:var(--primary);color:#fff;border-color:var(--primary)}
+.selected-member-card{background:#f8fafc;border:2px solid #cbd5e1;border-radius:14px;padding:16px;margin-bottom:18px}
+.selected-member-card.editing-mode{background:#eff6ff;border-color:#0284c7}
+.edit-mode-banner{display:none;background:#dbeafe;border:1px solid #93c5fd;color:#1e3a8a;padding:10px 14px;border-radius:10px;margin-bottom:14px;font-weight:700;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.member-info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin-bottom:14px}
+.member-info-item{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px}
+.member-info-item small{display:block;color:var(--text-muted);font-size:12.5px;margin-bottom:2px}
+.member-info-item strong{font-size:15px;color:var(--text-dark)}
+.payment-method-trx-box{background:#fdf2f8;border:1.5px solid #f9a8d4;border-radius:12px;padding:14px;margin-bottom:14px}
+.months-checkbox-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:8px}
+.month-check-label{display:flex;align-items:center;gap:7px;background:#fff;border:1.5px solid #cbd5e1;border-radius:9px;padding:8px 10px;font-size:14px;font-weight:600;cursor:pointer}
+.month-check-label input[type="checkbox"]{width:auto;margin:0;cursor:pointer}
+.month-check-label.paid-locked{background:#fee2e2;border-color:#fca5a5;color:#991b1b;cursor:not-allowed;opacity:.85}
+.calc-summary-banner{background:linear-gradient(135deg,#ecfdf5,#f0f9ff);border:2px solid #6ee7b7;border-radius:12px;padding:14px 16px;margin-top:14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+@media print{
+  @page{size:A4 portrait;margin:10mm}
+  body{background:#fff;padding:0}
+  body.printing-members-only #loginPageWrapper,
+  body.printing-members-only .header,
+  body.printing-members-only .left-sidebar,
+  body.printing-members-only #membersInfoSection > .card:first-child,
+  body.printing-members-only #membersInfoSection .card > .card-title,
+  body.printing-members-only #membersInfoSection .card > .table-responsive:first-of-type,
+  body.printing-members-only .member-print-box,
+  body.printing-members-only .inline-edit-box{display:none!important}
+  body.printing-members-only #mainSoftwareWrapper,
+  body.printing-members-only #membersInfoSection,
+  body.printing-members-only #memberPrintOnlyTableWrap{display:block!important}
+  body.printing-members-only #dashboardSection,
+  body.printing-members-only #memberAccountsSection,
+  body.printing-members-only #memberReportSection{display:none!important}
+  body.printing-members-only .workspace-layout{grid-template-columns:1fr!important;gap:0!important}
+  body.printing-members-only .card{box-shadow:none;border:1px solid #cbd5e1;padding:12px;margin:0}
+  body.printing-members-only .print-sheet-header{display:block!important}
+  body.printing-members-only #memberPrintOnlyTableWrap table{width:100%;border-collapse:collapse}
+  body.printing-members-only #memberPrintOnlyTableWrap th,
+  body.printing-members-only #memberPrintOnlyTableWrap td{border:1px solid #334155;padding:7px 10px;font-size:13px;color:#0f172a}
+  body.printing-members-only #memberPrintOnlyTableWrap th{background:#f1f5f9!important;font-weight:700}
+  body:not(.printing-members-only) #loginPageWrapper,
+  body:not(.printing-members-only) .header-top-bar,
+  body:not(.printing-members-only) .header-edit-hint,
+  body:not(.printing-members-only) .left-sidebar,
+  body:not(.printing-members-only) .account-search-box,
+  body:not(.printing-members-only) .inline-edit-box,
+  body:not(.printing-members-only) .action-box-group,
+  body:not(.printing-members-only) .member-print-box,
+  body:not(.printing-members-only) .report-filter-actions .btn-reset{display:none!important}
+  body:not(.printing-members-only) #mainSoftwareWrapper,
+  body:not(.printing-members-only) .section-panel{display:block!important}
+  body:not(.printing-members-only) .workspace-layout{grid-template-columns:1fr!important}
+  body:not(.printing-members-only) .card,
+  body:not(.printing-members-only) .stat-card{box-shadow:none;border:1px solid #cbd5e1;padding:14px}
+  body:not(.printing-members-only) .header{background:#1e293b!important;color:#fff!important;padding:16px;margin-bottom:14px}
+}
+</style>
+</head>
+<body>
+
+<div id="loginPageWrapper">
+<div style="width:100%;max-width:960px">
+<div class="login-banner">
+<h1>🔐 সংগঠনের আর্থিক হিসাব সফটওয়্যার — লগইন পেইজ</h1>
+<p>সংরক্ষিত নাম ও পাসওয়ার্ড দিয়ে লগইন করুন অথবা নতুন আইডি ও পাসওয়ার্ড সেভ করুন</p>
+</div>
+<div class="login-shell">
+<div class="card">
+<div class="card-title bkash-title">🔑 আইডি লগইন করুন</div>
+<form id="loginForm" onsubmit="handleLoginSubmit(event)">
+<div class="form-group"><label for="loginUsername">নাম / ইউজার আইডি *</label><input type="text" id="loginUsername" placeholder="সংরক্ষিত নাম বা আইডি লিখুন" required></div>
+<div class="form-group"><label for="loginPassword">পাসওয়ার্ড *</label><input type="password" id="loginPassword" placeholder="পাসওয়ার্ড লিখুন" required></div>
+<button type="submit" class="btn btn-bkash">লগইন করুন</button>
+<div id="loginMessage" class="login-msg"></div>
+</form>
+<div class="saved-creds-box">
+<div class="saved-creds-title">সেভ করা লগইন আইডিসমূহ (<span id="savedCredCount">০</span> টি):</div>
+<div id="savedCredentialsList" class="cred-chip-list"></div>
+</div>
+</div>
+<div class="card">
+<div class="card-title">➕ নতুন নাম ও পাসওয়ার্ড সেভ করুন</div>
+<p style="color:var(--text-muted);margin-bottom:15px;font-size:14px">এখানে যতগুলো নাম ও পাসওয়ার্ড সেভ করবেন, পরবর্তীতে ততগুলো আইডি দিয়েই এই সফটওয়্যারে লগইন করতে পারবেন।</p>
+<form id="registerCredForm" onsubmit="handleSaveCredential(event)">
+<div class="form-group"><label for="newCredName">নতুন নাম / আইডি *</label><input type="text" id="newCredName" placeholder="যেমন: মাহদী হাসান বা admin" required></div>
+<div class="form-group"><label for="newCredPassword">নতুন পাসওয়ার্ড *</label><input type="password" id="newCredPassword" placeholder="পাসওয়ার্ড দিন" required></div>
+<button type="submit" class="btn btn-primary">নাম ও পাসওয়ার্ড সংরক্ষণ করুন</button>
+<div id="registerMessage" class="login-msg"></div>
+</form>
+</div>
+</div>
+</div>
+</div>
+
+<div id="mainSoftwareWrapper">
+<div class="container">
+<div class="header">
+<div class="header-top-bar">
+<span class="live-clock-badge" id="liveClockDisplay">🕒 সময় লোড হচ্ছে...</span>
+<div class="top-right-controls">
+<span class="active-user-badge" id="activeUserDisplay">লগইনকৃত আইডি: —</span>
+<button type="button" class="btn-logout" onclick="logoutSoftware()">🚪 লগআউট</button>
+</div>
+</div>
+<h1 contenteditable="true" id="orgTitleEditable" oninput="saveOrgTitle()">আটবাড়ি আলমদি জন কল্যাণ যুব সংস্থা</h1>
+<p>মাসিক চাঁদা ব্যবস্থাপনা ও বিকাশ/নগদ ট্রানজেকশন (TrxID) ভেরিফিকেশন সফটওয়্যার</p>
+<span class="header-edit-hint">✍️ সংগঠনের নামে ক্লিক করে পরিবর্তন করতে পারেন (স্বয়ংক্রিয় সেভ হয়)</span>
+</div>
+
+<div class="workspace-layout">
+<aside class="left-sidebar">
+<div class="sidebar-heading">📌 মেনু সিরিয়াল</div>
+<ul class="sidebar-menu-list">
+<li><button type="button" class="sidebar-nav-btn active" data-section="dashboardSection" onclick="switchMenuSection('dashboardSection')"><span class="serial-badge">১</span><span>ডেসবোর্ড</span></button></li>
+<li><button type="button" class="sidebar-nav-btn" data-section="membersInfoSection" onclick="switchMenuSection('membersInfoSection')"><span class="serial-badge">২</span><span>ইয়ানত সদস্য এন্ট্রি</span></button></li>
+<li><button type="button" class="sidebar-nav-btn" data-section="memberAccountsSection" onclick="switchMenuSection('memberAccountsSection')"><span class="serial-badge">৩</span><span>ইয়ানত সদস্য হিসাব</span></button></li>
+<li><button type="button" class="sidebar-nav-btn" data-section="memberReportSection" onclick="switchMenuSection('memberReportSection')"><span class="serial-badge">৪</span><span>ইয়ানত সদস্য রিপোর্ট</span></button></li>
+</ul>
+</aside>
+
+<main class="content-area">
+<section id="dashboardSection" class="section-panel active">
+<div class="summary-grid">
+<div class="stat-card"><h3>সর্বমোট তহবিল জমা</h3><div class="amount" id="totalAmount">০ ৳</div><div class="sub-note">সদস্য হিসাব তালিকার মোট জমা</div></div>
+<div class="stat-card bkash"><h3>বিকাশ ও নগদে মোট জমা</h3><div class="amount" id="bkashAmount">০ ৳</div><div class="sub-note">ডিজিটাল মোবাইল ব্যাংকিং</div></div>
+<div class="stat-card"><h3>নগদ (Cash) মোট জমা</h3><div class="amount" id="cashAmount">০ ৳</div><div class="sub-note">সরাসরি হাতে প্রাপ্ত অর্থ</div></div>
+<div class="stat-card blue-card"><h3>মোট লেনদেন সংখ্যা</h3><div class="amount" id="totalCount">০ টি</div><div class="sub-note">সদস্য হিসাবের মোট এন্ট্রি</div></div>
+</div>
+<div class="quick-grid-2">
+<div class="card"><div class="card-title">📊 মাধ্যমভিত্তিক জমা সারসংক্ষেপ</div><div id="dashboardMethodBreakdown"></div></div>
+<div class="card">
+<div class="card-title bkash-title">🧾 ট্রানজেকশন আইডি দিয়ে সার্চ</div>
+<div class="trx-search-panel">
+<label for="dashboardTrxSearchInput">ট্রানজেকশন আইডি (TrxID) লিখুন</label>
+<input type="text" id="dashboardTrxSearchInput" placeholder="যেমন: 8B7K9L2M4N বা NGD9876543..." oninput="renderTrxSearchReport()">
+</div>
+<div id="dashboardTrxSearchResult"></div>
+</div>
+</div>
+</section>
+
+<section id="membersInfoSection" class="section-panel">
+<div class="card">
+<div class="card-title"><span>➕ ইয়ানত সদস্য এন্ট্রি</span><span class="table-count-pill" id="uniqueMembersCountBadge">মোট এন্ট্রি: ০ টি</span></div>
+<form id="yanotMemberEntryForm" onsubmit="handleYanotMemberSubmit(event)">
+<div class="form-row">
+<div class="form-group"><label for="yanotSerialNo">অটো ক্রমিক নং</label><input type="text" id="yanotSerialNo" readonly></div>
+<div class="form-group"><label for="yanotEntryDate">অটো তারিখ *</label><input type="date" id="yanotEntryDate" required></div>
+</div>
+<div class="form-row">
+<div class="form-group"><label for="yanotMemberName">নাম *</label><input type="text" id="yanotMemberName" placeholder="সদস্যের নাম লিখুন" required></div>
+<div class="form-group"><label for="yanotFatherName">পিতার নাম *</label><input type="text" id="yanotFatherName" placeholder="পিতার নাম লিখুন" required></div>
+</div>
+<div class="form-row">
+<div class="form-group"><label for="yanotDesignation">পদবী *</label><input type="text" id="yanotDesignation" placeholder="যেমন: সদস্য, সভাপতি, সম্পাদক" required></div>
+<div class="form-group"><label for="yanotMobileNo">মোবাইল নাম্বার *</label><input type="tel" id="yanotMobileNo" placeholder="017XXXXXXXX" required></div>
+</div>
+<div class="form-group"><label for="yanotRate">ইয়ানত হার (৳) *</label><input type="number" id="yanotRate" placeholder="যেমন: 100" min="1" required></div>
+<button type="submit" class="btn btn-primary">ইয়ানত সদস্য সংরক্ষণ করুন</button>
+</form>
+</div>
+
+<div class="card">
+<div class="print-sheet-header">
+<h2 id="printSheetOrgName">আটবাড়ি আলমদি জন কল্যাণ যুব সংস্থা</h2>
+<p id="printSheetMeta">ইয়ানত সদস্য তালিকা | মোট সদস্য: ০ জন</p>
+</div>
+<div class="card-title">📋 ইয়ানত সদস্য এন্ট্রি তালিকা</div>
+<div class="table-responsive">
+<table>
+<thead><tr><th>অটো ক্রমিক নং</th><th>নাম</th><th>পিতার নাম</th><th>পদবী</th><th>মোবাইল নাম্বার</th><th>ইয়ানত হার</th><th>অটো তারিখ</th><th>অ্যাকশন</th></tr></thead>
+<tbody id="membersDirectoryBody"></tbody>
+</table>
+</div>
+
+<div id="memberPrintOnlyTableWrap">
+<table>
+<thead><tr><th>নাম</th><th>পিতার নাম</th><th>পদবী</th><th>মোবাইল নাম্বার</th></tr></thead>
+<tbody id="memberPrintOnlyTableBody"></tbody>
+</table>
+</div>
+
+<div class="member-print-box">
+<div class="member-print-box-info">
+<strong>📄 সদস্য তালিকা PDF সেভ ও প্রিন্ট বক্স</strong>
+<span id="printBoxSummaryText">প্রিন্ট ও PDF-এ শুধুমাত্র নাম, পিতার নাম, পদবী ও মোবাইল নাম্বার আসবে (মোট সদস্য: ০ জন)</span>
+<span class="pdf-save-tip">✅ "PDF ফাইল সেভ করুন" বাটনে ক্লিক করলে সরাসরি .pdf ফাইল তৈরি হয়ে পিসিতে ডাউনলোড হবে</span>
+</div>
+<div class="action-btns">
+<button type="button" id="downloadMemberPdfBtn" class="btn btn-primary btn-sm" onclick="downloadYanotMembersPDF()">📄 PDF ফাইল সেভ করুন</button>
+<button type="button" class="btn btn-bkash btn-sm" onclick="printAllYanotMembers()">🖨️ প্রিন্ট করুন</button>
+</div>
+</div>
+
+<div id="yanotEntryEditBox" class="inline-edit-box">
+<div class="card-title" style="margin-bottom:12px"><span>✏️ ইয়ানত সদস্য এন্ট্রি এডিট বক্স</span></div>
+<input type="hidden" id="editYanotId">
+<div class="form-row">
+<div class="form-group"><label for="editYanotName">নাম *</label><input type="text" id="editYanotName" required></div>
+<div class="form-group"><label for="editYanotFather">পিতার নাম *</label><input type="text" id="editYanotFather" required></div>
+</div>
+<div class="form-row">
+<div class="form-group"><label for="editYanotDesignation">পদবী *</label><input type="text" id="editYanotDesignation" required></div>
+<div class="form-group"><label for="editYanotMobile">মোবাইল নাম্বার *</label><input type="tel" id="editYanotMobile" required></div>
+</div>
+<div class="form-row">
+<div class="form-group"><label for="editYanotRate">ইয়ানত হার (৳) *</label><input type="number" id="editYanotRate" min="1" required></div>
+<div class="form-group"><label for="editYanotDate">অটো তারিখ *</label><input type="date" id="editYanotDate" required></div>
+</div>
+<div class="action-btns">
+<button type="button" class="btn btn-update btn-sm" onclick="saveEditedYanotEntry()">আপডেট সেভ করুন</button>
+<button type="button" class="btn btn-delete btn-sm" onclick="closeYanotEditBox()">বাতিল করুন</button>
+</div>
+</div>
+</div>
+</section>
+
+<section id="memberAccountsSection" class="section-panel">
+<div class="card">
+<div class="card-title"><span>🔎 ইয়ানত সদস্য হিসাব</span><span class="table-count-pill" id="accountSearchCountBadge">মোট হিসাব: ০ টি</span></div>
+<div class="account-search-box">
+<label for="memberAccountSearchInput">ক্রমিক বা নাম দিয়ে সার্চ করুন</label>
+<input type="text" id="memberAccountSearchInput" placeholder="যেমন: 0001 বা সদস্যের নাম লিখুন..." oninput="handleAccountSearchInput()">
+<div id="accountSearchMatches" class="search-match-list"></div>
+</div>
+
+<div id="selectedMemberAccountBox" class="selected-member-card" style="display:none">
+<div id="accountEditModeBanner" class="edit-mode-banner">
+<span>✏️ হিসাব এডিট মোড চালু আছে — মাস কমালে বা বাড়ালে টাকা স্বয়ংক্রিয়ভাবে হিসাব হবে</span>
+<button type="button" class="btn btn-delete btn-sm" onclick="cancelAccountLedgerEdit()">এডিট বাতিল</button>
+</div>
+<div class="member-info-grid" id="selectedMemberDetailsGrid"></div>
+<div class="form-row">
+<div class="form-group"><label for="accountCalcYear">অটো বছর (এন্ট্রি অনুযায়ী নতুন বছর যুক্ত হয়)</label><select id="accountCalcYear" onchange="renderAccountMonthCheckboxes()"></select></div>
+<div class="form-group"><label for="accountPaymentDate">অটো জমার তারিখ *</label><input type="date" id="accountPaymentDate" onchange="syncYearOptionsFromDateAndEntry()" required></div>
+</div>
+
+<div class="payment-method-trx-box">
+<div class="form-row" style="margin-bottom:0">
+<div class="form-group" style="margin-bottom:0">
+<label for="accountPaymentMethod">💳 জমার মাধ্যম (Cash / bKash / Nagad) *</label>
+<select id="accountPaymentMethod" onchange="handlePaymentMethodChange()">
+<option value="Cash">Cash (হাতে নগদ)</option>
+<option value="bKash">bKash (বিকাশ অ্যাপস)</option>
+<option value="Nagad">Nagad (নগদ অ্যাপস)</option>
+</select>
+</div>
+<div class="form-group" style="margin-bottom:0">
+<label for="accountTrxIdInput">🧾 বিকাশ / নগদ ট্রানজেকশন আইডি (TrxID)</label>
+<input type="text" id="accountTrxIdInput" placeholder="যেমন: 8B7K9L2M4N" disabled>
+</div>
+</div>
+</div>
+
+<div class="form-group">
+<label>একাধিক মাস সিলেক্ট করুন (যত মাস সিলেক্ট করবেন তত মাস অনুযায়ী টাকা গুণ হবে)</label>
+<div id="accountMonthsCheckboxGrid" class="months-checkbox-grid"></div>
+</div>
+<div class="calc-summary-banner">
+<div>
+<span>সিলেক্টেড মাস: <strong id="selectedMonthsCountText">০ মাস</strong></span> |
+<span>ইয়ানত হার: <strong id="selectedMemberRateText">০ ৳</strong></span> |
+<span>মোট টাকা: <strong id="calculatedMonthsTotalText" style="color:#0f766e;font-size:18px">০ ৳</strong></span>
+</div>
+<button type="button" id="accountSubmitActionBtn" class="btn btn-primary btn-sm" onclick="saveCalculatedMonthsCollection()">💰 নির্বাচিত মাসের টাকা জমা করুন</button>
+</div>
+</div>
+
+<div class="table-responsive">
+<table>
+<thead><tr><th>ক্রমিক নং</th><th>নাম</th><th>পিতার নাম</th><th>পদবী</th><th>মোবাইল নাম্বার</th><th>বছর</th><th>মাধ্যম ও TrxID</th><th>সিলেক্টেড মাসসমূহ</th><th>মাস সংখ্যা</th><th>মোট জমা (৳)</th><th>অ্যাকশন</th></tr></thead>
+<tbody id="memberAccountSearchBody"></tbody>
+</table>
+</div>
+
+<div id="ledgerEditBox" class="inline-edit-box" style="display:none!important">
+<div class="card-title" style="margin-bottom:12px"><span>✏️ সদস্য হিসাব এডিট বক্স</span></div>
+<input type="hidden" id="editLedgerId">
+<div class="form-row">
+<div class="form-group"><label for="editLedgerYear">বছর *</label><input type="text" id="editLedgerYear" required></div>
+<div class="form-group"><label for="editLedgerAmount">মোট জমা (৳) *</label><input type="number" id="editLedgerAmount" min="0" required></div>
+</div>
+<div class="form-group"><label for="editLedgerMonths">সিলেক্টেড মাসসমূহ (কমা দিয়ে লিখুন) *</label><input type="text" id="editLedgerMonths" required></div>
+<div class="action-btns">
+<button type="button" class="btn btn-update btn-sm" onclick="saveEditedLedger()">হিসাব আপডেট করুন</button>
+<button type="button" class="btn btn-delete btn-sm" onclick="closeLedgerEditBox()">বাতিল করুন</button>
+</div>
+</div>
+
+<div id="messengerShareBox" class="inline-edit-box" style="border-color:#16a34a;background:#f0fdf4">
+<div class="card-title" style="margin-bottom:10px;color:#15803d"><span>💬 মেসেজ বক্স</span></div>
+<div class="form-group">
+<label for="shareMessageTextarea">সদস্যের হিসাবের মেসেজ (এই মেসেজ বক্সে ক্লিক করলেই হিসাব চলে আসবে)</label>
+<textarea id="shareMessageTextarea" rows="6" placeholder="এই মেসেজ বক্সে ক্লিক করুন..." onclick="populateMessageOnBoxClick()"></textarea>
+</div>
+<div class="action-btns">
+<button type="button" class="btn btn-imo btn-sm" onclick="sendToImo()">🔵 ইমুতে মেসেজ পাঠান</button>
+<button type="button" class="btn btn-whatsapp btn-sm" onclick="sendToWhatsApp()">🟢 হোয়াটসঅ্যাপে মেসেজ পাঠান</button>
+<button type="button" class="btn btn-delete btn-sm" onclick="closeShareBox()">বন্ধ করুন</button>
+</div>
+</div>
+</div>
+</section>
+
+<section id="memberReportSection" class="section-panel">
+<div class="card">
+<div class="card-title bkash-title">
+<span>📑 ইয়ানত সদস্য রিপোর্ট ও বিশ্লেষণ</span>
+<div class="action-btns">
+<button type="button" class="btn btn-primary btn-sm" onclick="exportToCSV()">📥 CSV ডাউনলোড</button>
+<button type="button" class="btn btn-bkash btn-sm" onclick="window.print()">🖨️ রিপোর্ট প্রিন্ট</button>
+</div>
+</div>
+
+<div class="report-filter-panel">
+<div class="report-filter-grid">
+<div class="form-group" style="margin-bottom:0"><label for="reportFilterName">👤 নাম দিয়ে রিপোর্ট</label><input type="text" id="reportFilterName" list="reportMemberNameOptions" placeholder="সদস্যের নাম লিখুন বা সিলেক্ট করুন..." oninput="renderReportsSection()" onchange="renderReportsSection()"><datalist id="reportMemberNameOptions"></datalist></div>
+<div class="form-group" style="margin-bottom:0"><label for="reportFilterDesignation">🏅 পদবী দিয়ে রিপোর্ট</label><select id="reportFilterDesignation" onchange="renderReportsSection()"><option value="">সকল পদবী</option></select></div>
+<div class="form-group" style="margin-bottom:0"><label for="reportFilterYear">🗓️ বছর দিয়ে রিপোর্ট</label><select id="reportFilterYear" onchange="renderReportsSection()"><option value="">সকল বছর</option></select></div>
+<div class="form-group" style="margin-bottom:0"><label for="reportFilterMonth">📅 মাস দিয়ে রিপোর্ট</label><select id="reportFilterMonth" onchange="renderReportsSection()"><option value="">সকল মাস</option><option value="জানুয়ারি">জানুয়ারি</option><option value="ফেব্রুয়ারি">ফেব্রুয়ারি</option><option value="মার্চ">মার্চ</option><option value="এপ্রিল">এপ্রিল</option><option value="মে">মে</option><option value="জুন">জুন</option><option value="জুলাই">জুলাই</option><option value="আগস্ট">আগস্ট</option><option value="সেপ্টেম্বর">সেপ্টেম্বর</option><option value="অক্টোবর">অক্টোবর</option><option value="নভেম্বর">নভেম্বর</option><option value="ডিসেম্বর">ডিসেম্বর</option></select></div>
+<div class="form-group" style="margin-bottom:0"><label for="reportStartDate">📆 শুরুর তারিখ</label><input type="date" id="reportStartDate" onchange="renderReportsSection()"></div>
+<div class="form-group" style="margin-bottom:0"><label for="reportEndDate">📆 শেষ তারিখ</label><input type="date" id="reportEndDate" onchange="renderReportsSection()"></div>
+</div>
+<div class="report-filter-actions">
+<span id="reportActiveFilterBadge" class="table-count-pill">ফিল্টার: সকল ডাটা</span>
+<button type="button" class="btn btn-reset btn-sm" onclick="resetReportFilters()">🔄 ফিল্টার রিসেট করুন</button>
+</div>
+</div>
+
+<div id="selectedMemberDateRangeSummary" class="member-date-range-card">
+<div class="member-date-range-title">
+<span id="memberRangeHeading">📌 নির্বাচিত সদস্যের তারিখের হিসাব</span>
+<span id="memberRangePeriodBadge" class="table-count-pill"></span>
+</div>
+<div class="member-range-stats-grid">
+<div class="member-range-stat-box"><small>কত বার টাকা জমা দিয়েছে</small><strong id="memberRangeDepositCount">০ বার</strong></div>
+<div class="member-range-stat-box"><small>কত মাসের টাকা জমা দিয়েছে</small><strong id="memberRangeMonthsCount">০ মাস</strong></div>
+<div class="member-range-stat-box"><small>জমাকৃত মাসসমূহ</small><strong id="memberRangeMonthsList" style="font-size:14.5px;color:#0f766e">—</strong></div>
+<div class="member-range-stat-box"><small>নির্বাচিত তারিখের মাঝে মোট জমা</small><strong id="memberRangeTotalAmount" style="color:var(--primary-dark)">০ ৳</strong></div>
+</div>
+</div>
+
+<div class="filtered-summary-bar">
+<span>ফিল্টারকৃত এন্ট্রি: <strong id="filteredReportCount">০ টি</strong></span>
+<span>ফিল্টারকৃত মোট জমা: <strong id="filteredReportTotal" style="color:#0f766e;font-size:17px">০ ৳</strong></span>
+</div>
+
+<div class="quick-grid-2">
+<div><h4 style="margin-bottom:10px;color:var(--secondary)">মাস ও খাত অনুযায়ী মোট জমা</h4><div id="reportByMonthList"></div></div>
+<div><h4 style="margin-bottom:10px;color:var(--primary)">সদস্য অনুযায়ী মোট ইয়ানত জমা</h4><div id="reportByMemberList"></div></div>
+</div>
+</div>
+</section>
+</main>
+</div>
+</div>
+</div>
+
+<script>
+const CREDS_KEY='org_bkash_login_credentials_v1',SESSION_KEY='org_bkash_active_session_v1',TITLE_KEY='org_bkash_custom_title_v1',YANOT_KEY='org_yanot_member_entries_v1',REC_KEY='org_bkash_records_v2',ACC_LEDGER_KEY='org_yanot_account_ledger_v1';
+
+function readStorageArray(key){
+    try{
+        const raw=localStorage.getItem(key);
+        if(!raw)return [];
+        const parsed=JSON.parse(raw);
+        return Array.isArray(parsed)?parsed:[];
+    }catch{
+        return [];
+    }
+}
+
+function writeStorageSafe(key,value){
+    try{
+        localStorage.setItem(key,typeof value==='string'?value:JSON.stringify(value));
+    }catch(err){
+        console.error('Storage write error:',err);
+    }
+}
+
+let savedCredentials=readStorageArray(CREDS_KEY);
+let activeSessionUser='';
+try{activeSessionUser=localStorage.getItem(SESSION_KEY)||''}catch{activeSessionUser=''}
+let yanotEntries=readStorageArray(YANOT_KEY);
+let accountLedgers=readStorageArray(ACC_LEDGER_KEY);
+let records=[];
+
+const twelveMonths=["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"];
+let selectedMemberForCalc=null,editingLedgerId=null,editingLedgerPreselectMonths=[],activeSharePhone='',pendingShareLedger=null,lastFilteredReportRecords=[],customAddedYears=new Set(),isGeneratingPdf=false;
+
+const formatSerialNumber=n=>String(n).padStart(4,'0');
+const toBengaliYear=y=>String(y||'').trim().replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+const toEnglishYear=y=>String(y||'').trim().replace(/[০-৯]/g,d=>'0123456789'['০১২৩৪৫৬৭৮৯'.indexOf(d)]);
+function getTodayISO(){const n=new Date();return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`}
+function ensureAutoDates(){const t=getTodayISO();['yanotEntryDate','accountPaymentDate','reportStartDate','reportEndDate'].forEach(id=>{const el=document.getElementById(id);if(el&&!el.value)el.value=t})}
+function collectAllDynamicYears(){
+    const years=new Set(),cy=new Date().getFullYear();
+    years.add(toBengaliYear(cy));years.add(toBengaliYear(cy+1));
+    customAddedYears.forEach(y=>{if(y)years.add(toBengaliYear(y))});
+    ['accountPaymentDate','yanotEntryDate'].forEach(id=>{const v=document.getElementById(id)?.value;if(v&&/^\d{4}-\d{2}-\d{2}$/.test(v))years.add(toBengaliYear(parseInt(v.slice(0,4),10)))});
+    accountLedgers.forEach(l=>{if(l.year)years.add(toBengaliYear(l.year))});
+    records.forEach(r=>{if(r.year)years.add(toBengaliYear(r.year));if(r.date&&/^\d{4}-\d{2}-\d{2}$/.test(r.date))years.add(toBengaliYear(r.date.slice(0,4)))});
+    yanotEntries.forEach(e=>{if(e.date&&/^\d{4}-\d{2}-\d{2}$/.test(e.date))years.add(toBengaliYear(e.date.slice(0,4)))});
+    return Array.from(years).sort((a,b)=>(parseInt(toEnglishYear(a),10)||0)-(parseInt(toEnglishYear(b),10)||0));
+}
+function populateAccountYearDropdown(pref=null){
+    const s=document.getElementById('accountCalcYear');if(!s)return;
+    const prev=pref?toBengaliYear(pref):(s.value||toBengaliYear(new Date().getFullYear()));
+    if(prev)customAddedYears.add(prev);
+    const all=collectAllDynamicYears();
+    s.innerHTML=all.map(y=>`<option value="${y}">${y}</option>`).join('');
+    s.value=(prev&&all.includes(prev))?prev:(toBengaliYear(new Date().getFullYear())||all[0]||'');
+}
+function syncYearOptionsFromDateAndEntry(){
+    const v=document.getElementById('accountPaymentDate')?.value;
+    let sel=null;
+    if(v&&/^\d{4}-\d{2}-\d{2}$/.test(v)){sel=toBengaliYear(v.slice(0,4));customAddedYears.add(sel)}
+    populateAccountYearDropdown(sel);populateReportFilterOptions();
+    if(selectedMemberForCalc)renderAccountMonthCheckboxes();
+}
+
+function handlePaymentMethodChange(preserveTrx=false){
+    const sel=document.getElementById('accountPaymentMethod');
+    const trxInput=document.getElementById('accountTrxIdInput');
+    if(!sel||!trxInput)return;
+    const method=sel.value||'Cash';
+    if(method==='Cash'){
+        trxInput.disabled=true;
+        trxInput.value='N/A (Cash)';
+    }else{
+        trxInput.disabled=false;
+        if(!preserveTrx||trxInput.value==='N/A (Cash)')trxInput.value='';
+        trxInput.placeholder=method==='bKash'?'বিকাশ TrxID লিখুন (যেমন: 8B7K9L2M4N)':'নগদ TrxID লিখুন (যেমন: NGD9876543)';
+    }
+}
+
+function renderMethodBadgeAndTrx(method,trxId){
+    const m=method||'Cash';
+    const badgeClass=m==='bKash'?'badge-bkash':(m==='Nagad'?'badge-nagad':'badge-cash');
+    const cleanTrx=(m==='Cash')?'N/A (Cash)':((trxId||'').trim()||'TrxID নেই');
+    return `<span class="badge ${badgeClass}">${m}</span><br><span class="trx-code-pill">${cleanTrx}</span>`;
+}
+
+function renderTrxSearchReport(){
+    const box=document.getElementById('dashboardTrxSearchResult');
+    if(!box)return;
+    const q=(document.getElementById('dashboardTrxSearchInput')?.value||'').trim().toLowerCase();
+    const digitalLedgers=accountLedgers.filter(led=>{
+        const m=led.method||'Cash';
+        const trx=(led.trxId||'').trim();
+        return (m==='bKash'||m==='Nagad')&&trx&&trx!=='N/A (Cash)';
+    });
+
+    if(!q){
+        box.innerHTML=`<p style="font-size:13.5px;color:var(--text-muted)">বিকাশ বা নগদ ট্রানজেকশন আইডি লিখলে কত টাকা এসেছে এবং কার নামে পাঠানো হয়েছে তা এখানে দেখাবে। (মোট ডিজিটাল TrxID এন্ট্রি: <strong>${digitalLedgers.length.toLocaleString('bn-BD')} টি</strong>)</p>`;
+        return;
+    }
+
+    const matches=digitalLedgers.filter(led=>String(led.trxId||'').toLowerCase().includes(q));
+    if(!matches.length){
+        box.innerHTML=`<div class="trx-result-card" style="border-color:#fca5a5;background:#fef2f2;color:#991b1b;font-weight:600;font-size:14px">"${document.getElementById('dashboardTrxSearchInput').value.trim()}" এই ট্রানজেকশন আইডিতে কোনো হিসাব পাওয়া যায়নি।</div>`;
+        return;
+    }
+
+    let totalMatchedAmount=0;
+    matches.forEach(m=>totalMatchedAmount+=(parseFloat(m.totalAmount)||0));
+
+    const cardsHtml=matches.map(led=>{
+        const amt=(parseFloat(led.totalAmount)||0).toLocaleString('bn-BD');
+        const monthsStr=(Array.isArray(led.months)&&led.months.length)?led.months.join(', '):'—';
+        const badgeClass=(led.method==='bKash')?'badge-bkash':'badge-nagad';
+        return `<div class="trx-result-card">
+            <div class="trx-result-top">
+                <div><strong>প্রেরক: ${led.name||'—'}</strong> <span class="badge ${badgeClass}">${led.method}</span></div>
+                <strong style="color:#0f766e;font-size:16px">${amt} ৳</strong>
+            </div>
+            <div class="trx-result-meta">
+                <strong>TrxID:</strong> <span class="trx-code-pill">${led.trxId}</span><br>
+                <strong>পদবী:</strong> ${led.designation||'—'} | <strong>মোবাইল:</strong> ${led.mobile||'—'}<br>
+                <strong>বছর ও মাস:</strong> ${led.year||'—'} (${monthsStr}) | <strong>তারিখ:</strong> ${led.date||'—'}
+            </div>
+        </div>`;
+    }).join('');
+
+    box.innerHTML=`<div style="margin-bottom:10px;font-size:14px;font-weight:700;color:#0f766e">মোট মিলেছে: ${matches.length.toLocaleString('bn-BD')} টি | মোট টাকা: ${totalMatchedAmount.toLocaleString('bn-BD')} ৳</div>${cardsHtml}`;
+}
+
+function updateMemberPrintBoxInfo(){
+    const countBn=yanotEntries.length.toLocaleString('bn-BD');
+    const boxSummary=document.getElementById('printBoxSummaryText');
+    const sheetMeta=document.getElementById('printSheetMeta');
+    const sheetOrg=document.getElementById('printSheetOrgName');
+    const printBody=document.getElementById('memberPrintOnlyTableBody');
+    const orgTitle=document.getElementById('orgTitleEditable')?.textContent.trim()||'আটবাড়ি আলমদি জন কল্যাণ যুব সংস্থা';
+    if(boxSummary)boxSummary.textContent=`প্রিন্ট ও PDF-এ শুধুমাত্র নাম, পিতার নাম, পদবী ও মোবাইল নাম্বার আসবে (মোট সদস্য: ${countBn} জন)`;
+    if(sheetOrg)sheetOrg.textContent=orgTitle;
+    if(sheetMeta)sheetMeta.textContent=`ইয়ানত সদস্য তালিকা | মোট সদস্য: ${countBn} জন | প্রিন্টের তারিখ: ${new Date().toLocaleDateString('bn-BD')}`;
+    if(printBody){
+        printBody.innerHTML=yanotEntries.length
+            ?yanotEntries.map(e=>`<tr><td>${e.name||'—'}</td><td>${e.fatherName||'—'}</td><td>${e.designation||'—'}</td><td>${e.mobile||'—'}</td></tr>`).join('')
+            :'<tr><td colspan="4" style="text-align:center">কোনো সদস্য এন্ট্রি নেই</td></tr>';
+    }
+}
+
+function renderBanglaCellToImage(text,widthPx,heightPx,isHeader=false,isAltRow=false){
+    const scale=3;
+    const canvas=document.createElement('canvas');
+    canvas.width=Math.max(12,Math.round(widthPx*scale));
+    canvas.height=Math.max(12,Math.round(heightPx*scale));
+    const ctx=canvas.getContext('2d');
+    ctx.scale(scale,scale);
+    ctx.fillStyle=isHeader?'#0f766e':(isAltRow?'#f8fafc':'#ffffff');
+    ctx.fillRect(0,0,widthPx,heightPx);
+    ctx.fillStyle=isHeader?'#ffffff':'#0f172a';
+    ctx.font=`${isHeader?'700':'500'} ${isHeader?13.5:12.5}px 'Hind Siliguri', sans-serif`;
+    ctx.textBaseline='middle';
+    ctx.textAlign='left';
+    const padX=8;
+    const maxTextW=Math.max(20,widthPx-padX*2);
+    let displayText=String(text==null||text===''?'—':text);
+    while(displayText.length>1&&ctx.measureText(displayText).width>maxTextW){
+        displayText=displayText.slice(0,-1);
+    }
+    ctx.fillText(displayText,padX,heightPx/2+0.5);
+    return canvas.toDataURL('image/png');
+}
+
+function renderBanglaBannerToImage(titleText,subtitleText,widthPx){
+    const scale=3;
+    const heightPx=58;
+    const canvas=document.createElement('canvas');
+    canvas.width=Math.max(20,Math.round(widthPx*scale));
+    canvas.height=Math.round(heightPx*scale);
+    const ctx=canvas.getContext('2d');
+    ctx.scale(scale,scale);
+    ctx.fillStyle='#ffffff';
+    ctx.fillRect(0,0,widthPx,heightPx);
+    ctx.fillStyle='#0f172a';
+    ctx.font="700 18px 'Hind Siliguri', sans-serif";
+    ctx.textAlign='center';
+    ctx.textBaseline='middle';
+    ctx.fillText(String(titleText||'আটবাড়ি আলমদি জন কল্যাণ যুব সংস্থা'),widthPx/2,20);
+    ctx.fillStyle='#475569';
+    ctx.font="500 12px 'Hind Siliguri', sans-serif";
+    ctx.fillText(String(subtitleText||''),widthPx/2,42);
+    return canvas.toDataURL('image/png');
+}
+
+async function downloadYanotMembersPDF(){
+    const validEntries=Array.isArray(yanotEntries)?yanotEntries.filter(Boolean):[];
+    if(!validEntries.length)return alert('PDF ফাইল সেভ করার মতো কোনো ইয়ানত সদস্য এন্ট্রি নেই!');
+    if(isGeneratingPdf)return;
+    const btn=document.getElementById('downloadMemberPdfBtn');
+    const origText=btn?btn.innerHTML:'';
+    try{
+        isGeneratingPdf=true;
+        if(btn){btn.disabled=true;btn.innerHTML='⏳ PDF তৈরি হচ্ছে...';}
+        if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+
+        const jsPDFCtor=(window.jspdf&&window.jspdf.jsPDF)||window.jsPDF;
+        if(!jsPDFCtor)throw new Error('jsPDF লাইব্রেরি লোড হয়নি। ইন্টারনেট সংযোগ চালু রেখে পেজ রিফ্রেশ করুন।');
+
+        const doc=new jsPDFCtor({orientation:'portrait',unit:'mm',format:'a4'});
+        const pageW=doc.internal.pageSize.getWidth();
+        const pageH=doc.internal.pageSize.getHeight();
+        const margin=12;
+        const usableW=pageW-margin*2;
+        const orgTitle=document.getElementById('orgTitleEditable')?.textContent.trim()||'আটবাড়ি আলমদি জন কল্যাণ যুব সংস্থা';
+        const subtitle=`ইয়ানত সদস্য তালিকা | মোট সদস্য: ${validEntries.length.toLocaleString('bn-BD')} জন | তারিখ: ${new Date().toLocaleDateString('bn-BD')}`;
+
+        const bannerImg=renderBanglaBannerToImage(orgTitle,subtitle,usableW*3.78);
+        doc.addImage(bannerImg,'PNG',margin,10,usableW,16);
+
+        const colRatios=[0.27,0.28,0.21,0.24];
+        const colWidthsMm=colRatios.map(r=>usableW*r);
+        const headers=['নাম','পিতার নাম','পদবী','মোবাইল নাম্বার'];
+        const rowsData=validEntries.map(e=>[
+            String(e.name||'—'),
+            String(e.fatherName||'—'),
+            String(e.designation||'—'),
+            String(e.mobile||'—')
+        ]);
+
+        const drawTableHeader=(startY)=>{
+            const hdrH=10;
+            let xPos=margin;
+            doc.setDrawColor(15,118,110);
+            doc.setLineWidth(0.3);
+            for(let i=0;i<headers.length;i++){
+                const w=colWidthsMm[i];
+                const img=renderBanglaCellToImage(headers[i],w*3.78,hdrH*3.78,true,false);
+                doc.addImage(img,'PNG',xPos+0.15,startY+0.15,w-0.3,hdrH-0.3);
+                doc.rect(xPos,startY,w,hdrH);
+                xPos+=w;
+            }
+            return startY+hdrH;
+        };
+
+        let yPos=drawTableHeader(29);
+        const rowH=9.2;
+
+        for(let rIdx=0;rIdx<rowsData.length;rIdx++){
+            if(yPos+rowH>pageH-12){
+                doc.addPage();
+                yPos=drawTableHeader(14);
+            }
+            const row=rowsData[rIdx];
+            const isAlt=rIdx%2===1;
+            let cx=margin;
+            doc.setDrawColor(148,163,184);
+            doc.setLineWidth(0.25);
+            for(let cIdx=0;cIdx<4;cIdx++){
+                const w=colWidthsMm[cIdx];
+                const cellVal=row[cIdx]||'—';
+                const img=renderBanglaCellToImage(cellVal,w*3.78,rowH*3.78,false,isAlt);
+                doc.addImage(img,'PNG',cx+0.15,yPos+0.15,w-0.3,rowH-0.3);
+                doc.rect(cx,yPos,w,rowH);
+                cx+=w;
+            }
+            yPos+=rowH;
+        }
+
+        const safeFileName=`Sodosso_Talika_${getTodayISO()}.pdf`;
+        doc.save(safeFileName);
+    }catch(err){
+        console.error('PDF generation failed:',err);
+        alert('PDF ফাইল তৈরি করতে সমস্যা হয়েছে: '+(err&&err.message?err.message:'অজানা ত্রুটি'));
+    }finally{
+        isGeneratingPdf=false;
+        if(btn){btn.disabled=false;btn.innerHTML=origText||'📄 PDF ফাইল সেভ করুন';}
+    }
+}
+
+function printAllYanotMembers(){
+    if(!yanotEntries.length)return alert('প্রিন্ট করার মতো কোনো ইয়ানত সদস্য এন্ট্রি নেই!');
+    updateMemberPrintBoxInfo();
+    document.body.classList.add('printing-members-only');
+    const cleanup=()=>document.body.classList.remove('printing-members-only');
+    window.addEventListener('afterprint',cleanup,{once:true});
+    window.print();
+    setTimeout(cleanup,1500);
+}
+
+const saveCreds=()=>writeStorageSafe(CREDS_KEY,savedCredentials);
+function showLoginMsg(id,txt,type){const el=document.getElementById(id);if(el){el.textContent=txt;el.className='login-msg '+type}}
+function renderSavedCredentialsList(){
+    const l=document.getElementById('savedCredentialsList'),c=document.getElementById('savedCredCount');if(!l||!c)return;
+    c.textContent=savedCredentials.length.toLocaleString('bn-BD');
+    l.innerHTML=savedCredentials.length?'':'<span style="font-size:13px;color:var(--text-muted)">এখনো কোনো আইডি সেভ করা হয়নি। ডান পাশ থেকে নাম ও পাসওয়ার্ড সেভ করুন।</span>';
+    savedCredentials.forEach((cred,idx)=>{
+        const item=document.createElement('div');item.className='cred-item';item.innerHTML=`<span><strong>${cred.username}</strong></span>`;
+        const u=document.createElement('button');u.type='button';u.className='cred-use-btn';u.textContent='আইডি ধরুন';
+        u.onclick=()=>{document.getElementById('loginUsername').value=cred.username;document.getElementById('loginPassword').value=cred.password;document.getElementById('loginPassword').focus()};
+        const d=document.createElement('button');d.type='button';d.className='cred-del-btn';d.textContent='✕';d.title='আইডি মুছুন';d.onclick=()=>deleteSavedCredential(idx);
+        item.append(u,d);l.appendChild(item);
+    });
+}
+function handleSaveCredential(e){
+    e.preventDefault();
+    const u=document.getElementById('newCredName').value.trim(),p=document.getElementById('newCredPassword').value;
+    if(!u||!p)return showLoginMsg('registerMessage','দয়া করে নাম এবং পাসওয়ার্ড উভয়ই লিখুন!','error');
+    const i=savedCredentials.findIndex(x=>x.username.toLowerCase()===u.toLowerCase());
+    if(i!==-1){savedCredentials[i]={username:u,password:p};showLoginMsg('registerMessage',`"${u}" আইডির পাসওয়ার্ড আপডেট ও সেভ করা হয়েছে!`,'success')}
+    else{savedCredentials.push({username:u,password:p});showLoginMsg('registerMessage',`"${u}" নামে নতুন আইডি ও পাসওয়ার্ড সফলভাবে সেভ হয়েছে!`,'success')}
+    saveCreds();renderSavedCredentialsList();
+    document.getElementById('loginUsername').value=u;document.getElementById('loginPassword').value=p;document.getElementById('registerCredForm').reset();
+}
+function deleteSavedCredential(i){const t=savedCredentials[i];if(t&&confirm(`"${t.username}" আইডিটি মুছে ফেলতে চান?`)){savedCredentials.splice(i,1);saveCreds();renderSavedCredentialsList()}}
+function handleLoginSubmit(e){
+    e.preventDefault();
+    const u=document.getElementById('loginUsername').value.trim(),p=document.getElementById('loginPassword').value;
+    if(!u||!p)return showLoginMsg('loginMessage','নাম এবং পাসওয়ার্ড দিন!','error');
+    const hit=savedCredentials.find(x=>x.username.toLowerCase()===u.toLowerCase()&&x.password===p);
+    if(hit){activeSessionUser=hit.username;writeStorageSafe(SESSION_KEY,activeSessionUser);document.getElementById('loginMessage').className='login-msg';syncAuthViewState()}
+    else showLoginMsg('loginMessage','❌ নাম বা পাসওয়ার্ড সঠিক নয়! সেভ করা আইডি দিয়ে চেষ্টা করুন।','error');
+}
+function logoutSoftware(){activeSessionUser='';try{localStorage.removeItem(SESSION_KEY)}catch{}document.getElementById('loginPassword').value='';syncAuthViewState()}
+function syncAuthViewState(){
+    const lw=document.getElementById('loginPageWrapper'),mw=document.getElementById('mainSoftwareWrapper'),ub=document.getElementById('activeUserDisplay');
+    const ok=activeSessionUser&&savedCredentials.some(x=>x.username.toLowerCase()===activeSessionUser.toLowerCase());
+    if(ok){lw.style.display='none';mw.style.display='block';if(ub)ub.textContent='লগইনকৃত আইডি: '+activeSessionUser}
+    else{activeSessionUser='';try{localStorage.removeItem(SESSION_KEY)}catch{}mw.style.display='none';lw.style.display='flex';renderSavedCredentialsList()}
+}
+function switchMenuSection(secId){
+    document.querySelectorAll('.section-panel').forEach(p=>p.classList.remove('active'));
+    document.getElementById(secId)?.classList.add('active');
+    document.querySelectorAll('.sidebar-nav-btn').forEach(b=>b.classList.toggle('active',b.getAttribute('data-section')===secId));
+    if(secId==='membersInfoSection'){prepareYanotForm();renderMembersDirectory()}
+    else if(secId==='memberAccountsSection'){ensureAutoDates();populateAccountYearDropdown();handlePaymentMethodChange(true);handleAccountSearchInput();renderAccountLedgersTable()}
+    else if(secId==='memberReportSection'){ensureAutoDates();populateReportFilterOptions();renderReportsSection()}
+    else if(secId==='dashboardSection'){updateDashboard();renderDashboardBreakdown();renderTrxSearchReport()}
+}
+function loadOrgTitle(){
+    let t='';
+    try{t=localStorage.getItem(TITLE_KEY)||''}catch{t=''}
+    const el=document.getElementById('orgTitleEditable');
+    if(t&&el)el.textContent=t;
+    updateMemberPrintBoxInfo();
+}
+function saveOrgTitle(){
+    const el=document.getElementById('orgTitleEditable');
+    if(el)writeStorageSafe(TITLE_KEY,el.textContent.trim());
+    updateMemberPrintBoxInfo();
+}
+function updateLiveClock(){const el=document.getElementById('liveClockDisplay');if(!el)return;const n=new Date();el.textContent='🕒 '+n.toLocaleDateString('bn-BD',{weekday:'long',year:'numeric',month:'long',day:'numeric'})+' | '+n.toLocaleTimeString('bn-BD')}
+function enforceYanotSerialOrder(){
+    yanotEntries.forEach((e,i)=>e.serialNo=formatSerialNumber(i+1));
+    const map=new Map(yanotEntries.map(e=>[String(e.id),e.serialNo]));
+    accountLedgers.forEach(l=>{if(l.memberId!==undefined&&map.has(String(l.memberId)))l.serialNo=map.get(String(l.memberId))});
+}
+function prepareYanotForm(){
+    enforceYanotSerialOrder();
+    const s=document.getElementById('yanotSerialNo'),d=document.getElementById('yanotEntryDate');
+    if(s)s.value=formatSerialNumber(yanotEntries.length+1);
+    if(d&&!d.value)d.value=getTodayISO();
+}
+function persistAllData(){
+    enforceYanotSerialOrder();
+    writeStorageSafe(YANOT_KEY,yanotEntries);
+    writeStorageSafe(ACC_LEDGER_KEY,accountLedgers);
+    rebuildRecordsFromAccountLedgers();
+}
+function refreshAllMemberViews(){
+    persistAllData();
+    prepareYanotForm();populateAccountYearDropdown();renderMembersDirectory();renderAccountLedgersTable();handleAccountSearchInput();populateReportFilterOptions();updateDashboard();renderDashboardBreakdown();renderTrxSearchReport();
+}
+function handleYanotMemberSubmit(e){
+    e.preventDefault();enforceYanotSerialOrder();
+    const serialNo=formatSerialNumber(yanotEntries.length+1),name=document.getElementById('yanotMemberName').value.trim(),fatherName=document.getElementById('yanotFatherName').value.trim(),designation=document.getElementById('yanotDesignation').value.trim(),mobile=document.getElementById('yanotMobileNo').value.trim(),rate=parseFloat(document.getElementById('yanotRate').value),date=document.getElementById('yanotEntryDate').value||getTodayISO();
+    if(!name||!fatherName||!designation||!mobile||isNaN(rate)||rate<=0||!date)return alert('দয়া করে সব তথ্য সঠিকভাবে পূরণ করুন!');
+    if(/^\d{4}-\d{2}-\d{2}$/.test(date))customAddedYears.add(toBengaliYear(date.slice(0,4)));
+    yanotEntries.push({id:Date.now(),serialNo,name,fatherName,designation,mobile,rate,date});
+    document.getElementById('yanotMemberEntryForm').reset();document.getElementById('yanotEntryDate').value=getTodayISO();
+    refreshAllMemberViews();renderReportsSection();
+}
+function openYanotEditBox(id){
+    const item=yanotEntries.find(x=>String(x.id)===String(id));if(!item)return;
+    document.getElementById('editYanotId').value=item.id;document.getElementById('editYanotName').value=item.name;
+    document.getElementById('editYanotFather').value=item.fatherName;document.getElementById('editYanotDesignation').value=item.designation||'';
+    document.getElementById('editYanotMobile').value=item.mobile;document.getElementById('editYanotRate').value=item.rate;
+    document.getElementById('editYanotDate').value=item.date||getTodayISO();
+    document.getElementById('yanotEntryEditBox').style.display='block';document.getElementById('yanotEntryEditBox').scrollIntoView({behavior:'smooth'});
+}
+function closeYanotEditBox(){document.getElementById('editYanotId').value='';document.getElementById('yanotEntryEditBox').style.display='none'}
+function saveEditedYanotEntry(){
+    const id=document.getElementById('editYanotId').value,name=document.getElementById('editYanotName').value.trim(),fatherName=document.getElementById('editYanotFather').value.trim(),designation=document.getElementById('editYanotDesignation').value.trim(),mobile=document.getElementById('editYanotMobile').value.trim(),rate=parseFloat(document.getElementById('editYanotRate').value),date=document.getElementById('editYanotDate').value||getTodayISO();
+    if(!name||!fatherName||!designation||!mobile||isNaN(rate)||rate<=0||!date)return alert('দয়া করে সব তথ্য সঠিকভাবে পূরণ করুন!');
+    if(/^\d{4}-\d{2}-\d{2}$/.test(date))customAddedYears.add(toBengaliYear(date.slice(0,4)));
+    yanotEntries=yanotEntries.map(x=>String(x.id)===String(id)?{...x,name,fatherName,designation,mobile,rate,date}:x);
+    closeYanotEditBox();refreshAllMemberViews();renderReportsSection();
+}
+function deleteYanotEntry(id){
+    const target=yanotEntries.find(x=>String(x.id)===String(id));
+    if(!target)return;
+    if(!confirm(`"${target.name}"-এর ইয়ানত সদস্য এন্ট্রি ও সংশ্লিষ্ট হিসাব স্থায়ীভাবে মুছে ফেলতে চান?`))return;
+    if(String(document.getElementById('editYanotId')?.value||'')===String(id))closeYanotEditBox();
+    yanotEntries=yanotEntries.filter(x=>String(x.id)!==String(id));
+    accountLedgers=accountLedgers.filter(l=>String(l.memberId)!==String(id));
+    if(selectedMemberForCalc&&String(selectedMemberForCalc.id)===String(id)){
+        selectedMemberForCalc=null;editingLedgerId=null;editingLedgerPreselectMonths=[];
+        document.getElementById('selectedMemberAccountBox').style.display='none';
+    }
+    refreshAllMemberViews();renderReportsSection();
+}
+function renderMembersDirectory(){
+    enforceYanotSerialOrder();
+    updateMemberPrintBoxInfo();
+    const tb=document.getElementById('membersDirectoryBody'),bg=document.getElementById('uniqueMembersCountBadge');if(!tb)return;
+    if(bg)bg.textContent=`মোট এন্ট্রি: ${yanotEntries.length.toLocaleString('bn-BD')} টি`;
+    if(!yanotEntries.length){tb.innerHTML='<tr><td colspan="8" style="text-align:center;padding:20px;color:var(--text-muted)">কোনো ইয়ানত সদস্য এন্ট্রি পাওয়া যায়নি</td></tr>';return}
+    tb.innerHTML=yanotEntries.map(e=>`<tr><td><strong>${e.serialNo}</strong></td><td><strong>${e.name}</strong></td><td>${e.fatherName}</td><td>${e.designation||''}</td><td>${e.mobile}</td><td style="font-weight:bold;color:#0f766e">${(parseFloat(e.rate)||0).toLocaleString('bn-BD')} ৳</td><td>${e.date}</td><td><div class="action-box-group"><button type="button" class="btn-edit" onclick="openYanotEditBox(${e.id})">এডিট</button><button type="button" class="btn-delete" onclick="deleteYanotEntry(${e.id})">মুছুন</button></div></td></tr>`).join('');
+}
+
+function handleAccountSearchInput(){
+    enforceYanotSerialOrder();
+    const q=(document.getElementById('memberAccountSearchInput')?.value||'').trim().toLowerCase(),mc=document.getElementById('accountSearchMatches');if(!mc)return;
+    if(!q){mc.innerHTML='';return}
+    const matches=yanotEntries.filter(e=>(e.serialNo||'').toLowerCase().includes(q)||(e.name||'').toLowerCase().includes(q));
+    if(!matches.length){mc.innerHTML='<span style="font-size:13.5px;color:#991b1b;font-weight:600">এই ক্রমিক বা নামে কোনো সদস্য পাওয়া যায়নি।</span>';return}
+    mc.innerHTML=matches.map(m=>{
+        const sel=selectedMemberForCalc&&String(selectedMemberForCalc.id)===String(m.id);
+        return `<button type="button" class="search-match-chip ${sel?'active':''}" onclick="selectMemberForAccountCalc(${m.id})">${m.serialNo} — ${m.name} (${m.designation||''})</button>`;
+    }).join('');
+}
+function syncAccountFormModeUI(){
+    const box=document.getElementById('selectedMemberAccountBox'),banner=document.getElementById('accountEditModeBanner'),btn=document.getElementById('accountSubmitActionBtn'),ed=Boolean(editingLedgerId);
+    if(box)box.classList.toggle('editing-mode',ed);
+    if(banner)banner.style.display=ed?'flex':'none';
+    if(btn){btn.className=ed?'btn btn-update btn-sm':'btn btn-primary btn-sm';btn.innerHTML=ed?'💾 আপডেট সেভ করুন':'💰 নির্বাচিত মাসের টাকা জমা করুন'}
+}
+function fillSelectedMemberCard(member){
+    document.getElementById('selectedMemberDetailsGrid').innerHTML=`<div class="member-info-item"><small>ক্রমিক নং</small><strong>${member.serialNo}</strong></div><div class="member-info-item"><small>নাম</small><strong>${member.name}</strong></div><div class="member-info-item"><small>পিতার নাম</small><strong>${member.fatherName}</strong></div><div class="member-info-item"><small>পদবী</small><strong>${member.designation||'—'}</strong></div><div class="member-info-item"><small>মোবাইল নাম্বার</small><strong>${member.mobile}</strong></div>`;
+}
+function selectMemberForAccountCalc(id,preserve=false){
+    const member=yanotEntries.find(e=>String(e.id)===String(id));if(!member)return;
+    if(!preserve){
+        editingLedgerId=null;editingLedgerPreselectMonths=[];
+        const ms=document.getElementById('accountPaymentMethod');if(ms)ms.value='Cash';
+        handlePaymentMethodChange(false);
+    }
+    selectedMemberForCalc=member;handleAccountSearchInput();
+    const d=document.getElementById('accountPaymentDate'),today=getTodayISO();
+    if(d&&(!preserve||!d.value))d.value=today;
+    const yr=(d&&/^\d{4}-\d{2}-\d{2}$/.test(d.value))?toBengaliYear(d.value.slice(0,4)):toBengaliYear(new Date().getFullYear());
+    populateAccountYearDropdown(preserve?null:yr);
+    fillSelectedMemberCard(member);syncAccountFormModeUI();
+    document.getElementById('selectedMemberAccountBox').style.display='block';
+    renderAccountMonthCheckboxes();
+}
+function getAlreadyPaidMonthsForMemberYear(memberId,year,excludeId=null){
+    const paid=new Set(),target=toBengaliYear(year);
+    accountLedgers.forEach(led=>{
+        if(excludeId&&String(led.id)===String(excludeId))return;
+        if(String(led.memberId)===String(memberId)&&toBengaliYear(led.year)===target&&Array.isArray(led.months))led.months.forEach(m=>paid.add(m));
+    });
+    return paid;
+}
+function renderAccountMonthCheckboxes(){
+    if(!selectedMemberForCalc)return;
+    const year=toBengaliYear(document.getElementById('accountCalcYear').value),grid=document.getElementById('accountMonthsCheckboxGrid'),paid=getAlreadyPaidMonthsForMemberYear(selectedMemberForCalc.id,year,editingLedgerId),pre=new Set(editingLedgerPreselectMonths);
+    grid.innerHTML=twelveMonths.map(m=>{
+        const locked=paid.has(m),checked=!locked&&pre.has(m);
+        return `<label class="month-check-label ${locked?'paid-locked':''}"><input type="checkbox" class="calc-month-cb" value="${m}" ${locked?'disabled':''} ${checked?'checked':''} onchange="recalculateSelectedMonthsAmount()"><span>${m}${locked?' (জমা 🔒)':''}</span></label>`;
+    }).join('');
+    recalculateSelectedMonthsAmount();
+}
+function recalculateSelectedMonthsAmount(){
+    if(!selectedMemberForCalc)return;
+    const cnt=document.querySelectorAll('.calc-month-cb:checked').length,rate=parseFloat(selectedMemberForCalc.rate)||0;
+    document.getElementById('selectedMonthsCountText').textContent=cnt.toLocaleString('bn-BD')+' মাস';
+    document.getElementById('selectedMemberRateText').textContent=rate.toLocaleString('bn-BD')+' ৳';
+    document.getElementById('calculatedMonthsTotalText').textContent=(cnt*rate).toLocaleString('bn-BD')+' ৳';
+}
+function cancelAccountLedgerEdit(){
+    editingLedgerId=null;editingLedgerPreselectMonths=[];
+    const ms=document.getElementById('accountPaymentMethod');if(ms)ms.value='Cash';
+    handlePaymentMethodChange(false);
+    syncAccountFormModeUI();renderAccountMonthCheckboxes();
+}
+function rebuildRecordsFromAccountLedgers(){
+    const rebuilt=[];
+    accountLedgers.forEach(led=>{
+        const yr=toBengaliYear(led.year)||toBengaliYear(new Date().getFullYear());
+        const monthsArr=Array.isArray(led.months)&&led.months.length?led.months:[];
+        const per=monthsArr.length>0?(parseFloat(led.totalAmount)||0)/monthsArr.length:(parseFloat(led.totalAmount)||0);
+        const method=led.method||'Cash';
+        const trxId=method==='Cash'?'N/A (Cash)':((led.trxId||'').trim()||'TrxID নেই');
+        if(monthsArr.length){
+            monthsArr.forEach((m,i)=>rebuilt.push({
+                id:(led.id||Date.now())+'_'+i,
+                fromAccountLedger:true,
+                ledgerId:led.id,
+                memberId:led.memberId,
+                name:(led.name||'').trim(),
+                fatherName:(led.fatherName||'').trim(),
+                designation:(led.designation||'').trim(),
+                phone:(led.mobile||'').trim(),
+                year:yr,
+                month:`${m} ${yr}`,
+                amount:per,
+                method,
+                trxId,
+                date:led.date||getTodayISO()
+            }));
+        }else if((parseFloat(led.totalAmount)||0)>0){
+            rebuilt.push({
+                id:led.id||Date.now(),
+                fromAccountLedger:true,
+                ledgerId:led.id,
+                memberId:led.memberId,
+                name:(led.name||'').trim(),
+                fatherName:(led.fatherName||'').trim(),
+                designation:(led.designation||'').trim(),
+                phone:(led.mobile||'').trim(),
+                year:yr,
+                month:yr,
+                amount:parseFloat(led.totalAmount)||0,
+                method,
+                trxId,
+                date:led.date||getTodayISO()
+            });
+        }
+    });
+    records=rebuilt;
+    writeStorageSafe(REC_KEY,records);
+}
+function saveCalculatedMonthsCollection(){
+    if(!selectedMemberForCalc)return alert('আগে সার্চ করে একজন সদস্য সিলেক্ট করুন!');
+    const year=toBengaliYear(document.getElementById('accountCalcYear').value),date=document.getElementById('accountPaymentDate').value||getTodayISO(),chosen=Array.from(document.querySelectorAll('.calc-month-cb:checked')).map(c=>c.value);
+    const method=(document.getElementById('accountPaymentMethod')?.value||'Cash').trim();
+    const rawTrx=(document.getElementById('accountTrxIdInput')?.value||'').trim();
+    if(!chosen.length)return alert('কমপক্ষে একটি মাস সিলেক্ট করুন!');
+    if((method==='bKash'||method==='Nagad')&&(!rawTrx||rawTrx==='N/A (Cash)')){
+        document.getElementById('accountTrxIdInput')?.focus();
+        return alert(`${method} সিলেক্ট করলে ট্রানজেকশন আইডি (TrxID) লিখুন!`);
+    }
+    const trxId=method==='Cash'?'N/A (Cash)':rawTrx;
+    if(year)customAddedYears.add(year);
+    if(/^\d{4}-\d{2}-\d{2}$/.test(date))customAddedYears.add(toBengaliYear(date.slice(0,4)));
+    const rate=parseFloat(selectedMemberForCalc.rate)||0,totalAmount=chosen.length*rate;
+    const payload={memberId:selectedMemberForCalc.id,serialNo:selectedMemberForCalc.serialNo,name:selectedMemberForCalc.name,fatherName:selectedMemberForCalc.fatherName,designation:selectedMemberForCalc.designation||'',mobile:selectedMemberForCalc.mobile,rate,year,months:chosen,monthCount:chosen.length,totalAmount,date,method,trxId};
+    if(editingLedgerId){
+        accountLedgers=accountLedgers.map(l=>String(l.id)===String(editingLedgerId)?{...l,...payload}:l);
+        editingLedgerId=null;editingLedgerPreselectMonths=[];syncAccountFormModeUI();
+    }else accountLedgers.push({id:Date.now(),...payload});
+    const ms=document.getElementById('accountPaymentMethod');if(ms)ms.value='Cash';
+    handlePaymentMethodChange(false);
+    persistAllData();
+    populateAccountYearDropdown(year);renderAccountMonthCheckboxes();renderAccountLedgersTable();updateDashboard();renderDashboardBreakdown();renderTrxSearchReport();populateReportFilterOptions();renderReportsSection();
+}
+function openLedgerEditBox(id){
+    const led=accountLedgers.find(x=>String(x.id)===String(id));if(!led)return;
+    const member=yanotEntries.find(e=>String(e.id)===String(led.memberId))||{id:led.memberId||led.id,serialNo:led.serialNo||formatSerialNumber(1),name:led.name,fatherName:led.fatherName,designation:led.designation||'',mobile:led.mobile,rate:led.rate||(led.monthCount?(led.totalAmount/led.monthCount):0)};
+    editingLedgerId=led.id;editingLedgerPreselectMonths=Array.isArray(led.months)?[...led.months]:[];
+    const bnYear=toBengaliYear(led.year)||toBengaliYear(new Date().getFullYear());
+    customAddedYears.add(bnYear);populateAccountYearDropdown(bnYear);
+    const d=document.getElementById('accountPaymentDate');if(d)d.value=led.date||getTodayISO();
+    const ms=document.getElementById('accountPaymentMethod'),ti=document.getElementById('accountTrxIdInput');
+    const mVal=led.method||'Cash';
+    if(ms)ms.value=mVal;
+    if(ti)ti.value=(mVal==='Cash')?'N/A (Cash)':(led.trxId||'');
+    handlePaymentMethodChange(true);
+    selectedMemberForCalc=member;fillSelectedMemberCard(member);syncAccountFormModeUI();
+    const box=document.getElementById('selectedMemberAccountBox');box.style.display='block';renderAccountMonthCheckboxes();box.scrollIntoView({behavior:'smooth'});
+}
+const closeLedgerEditBox=()=>cancelAccountLedgerEdit(),saveEditedLedger=()=>saveCalculatedMonthsCollection();
+const formatLedgerMessage=l=>{
+    const m=l.method||'Cash';
+    const trxLine=m==='Cash'?'':`\nTrxID: ${l.trxId||'—'}`;
+    return `ক্রমিক: ${l.serialNo}\nনাম: ${l.name}\nপদবী: ${l.designation||'—'}\nবছর: ${l.year}\nমাধ্যম: ${m}${trxLine}\nমাসসমূহ: ${(l.months||[]).join(', ')} (${l.monthCount||0} মাস)\nমোট জমা: ${l.totalAmount} ৳`;
+};
+function openShareBox(id){
+    const led=accountLedgers.find(x=>String(x.id)===String(id))||accountLedgers[0]||null;
+    pendingShareLedger=led;activeSharePhone=led?(led.mobile||'').replace(/\D/g,''):'';
+    document.getElementById('shareMessageTextarea').value='';
+    const b=document.getElementById('messengerShareBox');b.style.display='block';b.scrollIntoView({behavior:'smooth'});
+}
+function populateMessageOnBoxClick(){const t=pendingShareLedger||accountLedgers[0]||null;if(t){activeSharePhone=(t.mobile||'').replace(/\D/g,'');document.getElementById('shareMessageTextarea').value=formatLedgerMessage(t)}}
+function closeShareBox(){pendingShareLedger=null;document.getElementById('messengerShareBox').style.display='none'}
+function sendToWhatsApp(){const ta=document.getElementById('shareMessageTextarea');if(!ta.value.trim())populateMessageOnBoxClick();const txt=encodeURIComponent(ta.value.trim());if(!txt)return;const p=activeSharePhone?(activeSharePhone.startsWith('88')?activeSharePhone:'88'+activeSharePhone):'';window.open(p?`https://wa.me/${p}?text=${txt}`:`https://wa.me/?text=${txt}`,'_blank')}
+function sendToImo(){const ta=document.getElementById('shareMessageTextarea');if(!ta.value.trim())populateMessageOnBoxClick();const raw=ta.value.trim();if(!raw)return;navigator.clipboard?.writeText(raw).catch(()=>{});window.open('https://imo.im/','_blank')}
+function deleteAccountLedger(id){
+    const led=accountLedgers.find(x=>String(x.id)===String(id));
+    if(!led)return;
+    if(!confirm(`"${led.name}"-এর এই জমার হিসাবটি স্থায়ীভাবে মুছে ফেলতে চান?`))return;
+    accountLedgers=accountLedgers.filter(x=>String(x.id)!==String(id));
+    if(String(editingLedgerId)===String(id))cancelAccountLedgerEdit();
+    if(pendingShareLedger&&String(pendingShareLedger.id)===String(id))closeShareBox();
+    persistAllData();
+    populateAccountYearDropdown();renderAccountLedgersTable();renderAccountMonthCheckboxes();updateDashboard();renderDashboardBreakdown();renderTrxSearchReport();renderReportsSection();
+}
+function renderAccountLedgersTable(){
+    enforceYanotSerialOrder();
+    const tb=document.getElementById('memberAccountSearchBody'),bg=document.getElementById('accountSearchCountBadge');if(!tb)return;
+    if(bg)bg.textContent=`মোট হিসাব: ${accountLedgers.length.toLocaleString('bn-BD')} টি`;
+    if(!accountLedgers.length){tb.innerHTML='<tr><td colspan="11" style="text-align:center;padding:20px;color:var(--text-muted)">এখনো কোনো মাসের হিসাব জমা হয়নি</td></tr>';return}
+    tb.innerHTML=accountLedgers.map(l=>`<tr><td><strong>${l.serialNo}</strong></td><td><strong>${l.name}</strong></td><td>${l.fatherName}</td><td>${l.designation||'—'}</td><td>${l.mobile}</td><td>${l.year}</td><td>${renderMethodBadgeAndTrx(l.method,l.trxId)}</td><td>${(l.months||[]).join(', ')}</td><td>${(l.monthCount||0).toLocaleString('bn-BD')} মাস</td><td style="font-weight:bold;color:#0f766e">${(parseFloat(l.totalAmount)||0).toLocaleString('bn-BD')} ৳</td><td><div class="action-box-group"><button type="button" class="btn-edit" onclick="openLedgerEditBox(${l.id})">এডিট</button><button type="button" class="btn-msg" onclick="openShareBox(${l.id})">মেসেজ</button><button type="button" class="btn-delete" onclick="deleteAccountLedger(${l.id})">মুছুন</button></div></td></tr>`).join('');
+}
+
+function getMemberDesignationLookup(){const m=new Map();yanotEntries.forEach(e=>{if(e.designation)m.set(`${(e.name||'').trim().toLowerCase()}|${(e.mobile||'').trim()}`,e.designation.trim())});return m}
+function populateReportFilterOptions(){
+    const nl=document.getElementById('reportMemberNameOptions'),ds=document.getElementById('reportFilterDesignation'),ys=document.getElementById('reportFilterYear');if(!nl||!ds)return;
+    const cDes=ds.value,cYr=ys?ys.value:'',names=new Set(),dess=new Set();
+    [...yanotEntries,...accountLedgers,...records].forEach(x=>{if((x.name||'').trim())names.add(x.name.trim());if((x.designation||'').trim())dess.add(x.designation.trim())});
+    nl.innerHTML=Array.from(names).map(n=>`<option value="${n}"></option>`).join('');
+    ds.innerHTML='<option value="">সকল পদবী</option>'+Array.from(dess).map(d=>`<option value="${d}">${d}</option>`).join('');
+    if(cDes&&Array.from(ds.options).some(o=>o.value===cDes))ds.value=cDes;
+    if(ys){
+        const dyn=collectAllDynamicYears();
+        ys.innerHTML='<option value="">সকল বছর</option>'+dyn.map(y=>`<option value="${y}">${y}</option>`).join('');
+        if(cYr&&Array.from(ys.options).some(o=>o.value===cYr))ys.value=cYr;
+    }
+}
+function resetReportFilters(){
+    const t=getTodayISO();
+    ['reportFilterName','reportFilterDesignation','reportFilterYear','reportFilterMonth'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});
+    ['reportStartDate','reportEndDate'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=t});
+    renderReportsSection();
+}
+const extractBaseMonthName=lbl=>{const r=(lbl||'').trim();return twelveMonths.find(m=>r.includes(m))||r};
+const isDateInRange=(d,s,e)=>{
+    const dt=(d||'').trim();
+    if(!s&&!e)return true;
+    if(!dt)return false;
+    if(s&&dt<s)return false;
+    if(e&&dt>e)return false;
+    return true;
+};
+
+function getMatchingMemberDeposits(rawName,desQ,yrQ,moQ,startD,endD,desLookup){
+    const nTrim=(rawName||'').trim(),nLow=nTrim.toLowerCase();
+    const mLedgers=accountLedgers.filter(led=>{
+        const lName=(led.name||'').trim();
+        if(!lName)return false;
+        const lDes=(led.designation||'').trim()||desLookup.get(`${lName.toLowerCase()}|${(led.mobile||'').trim()}`)||'';
+        const lYr=toBengaliYear((led.year||'').trim());
+        const lDate=(led.date||'').trim();
+        const lMo=Array.isArray(led.months)?led.months:[];
+        if((nLow&&!lName.toLowerCase().includes(nLow))||(desQ&&lDes!==desQ)||(yrQ&&lYr!==yrQ))return false;
+        if(moQ&&!lMo.some(m=>extractBaseMonthName(m)===moQ||String(m).includes(moQ)))return false;
+        if(!isDateInRange(lDate,startD,endD))return false;
+        return true;
+    });
+    return {mLedgers,mRecs:[]};
+}
+
+function renderSelectedMemberDateRangeSummary(rawName,desQ,yrQ,moQ,startD,endD,desLookup){
+    const card=document.getElementById('selectedMemberDateRangeSummary');if(!card)return;
+    const nTrim=(rawName||'').trim();
+    const hasAnyFilter=Boolean(nTrim||desQ||yrQ||moQ||startD||endD);
+    if(!hasAnyFilter){card.style.display='none';return}
+
+    const {mLedgers}=getMatchingMemberDeposits(rawName,desQ,yrQ,moQ,startD,endD,desLookup);
+    const moSet=new Set();let sum=0;
+
+    mLedgers.forEach(led=>{
+        const lMo=Array.isArray(led.months)?led.months:[];
+        const matchingMonths=moQ?lMo.filter(m=>extractBaseMonthName(m)===moQ||String(m).includes(moQ)):lMo;
+        const baseCount=lMo.length||(led.monthCount||0);
+        const effCount=moQ?matchingMonths.length:baseCount;
+        const perMonth=baseCount>0?(parseFloat(led.totalAmount)||0)/baseCount:(parseFloat(led.totalAmount)||0);
+        sum+=moQ?(perMonth*effCount):(parseFloat(led.totalAmount)||0);
+
+        if(matchingMonths.length)matchingMonths.forEach(m=>{const bm=extractBaseMonthName(m);if(bm)moSet.add(led.year?`${bm} (${led.year})`:bm)});
+        else if(!moQ&&led.monthCount)for(let i=0;i<led.monthCount;i++)moSet.add(`মাস ${i+1}`);
+    });
+
+    const moArr=Array.from(moSet);
+    const headingName=nTrim||desQ||'নির্বাচিত ফিল্টার';
+    document.getElementById('memberRangeHeading').textContent=`📌 "${headingName}" — তারিখের মাঝে জমার হিসাব`;
+    document.getElementById('memberRangePeriodBadge').textContent=`${startD||'শুরু'} থেকে ${endD||'শেষ'}`;
+    document.getElementById('memberRangeDepositCount').textContent=mLedgers.length.toLocaleString('bn-BD')+' বার';
+    document.getElementById('memberRangeMonthsCount').textContent=moArr.length.toLocaleString('bn-BD')+' মাস';
+    document.getElementById('memberRangeMonthsList').textContent=moArr.length?moArr.join(', '):'কোনো মাস নেই';
+    document.getElementById('memberRangeTotalAmount').textContent=sum.toLocaleString('bn-BD')+' ৳';
+    card.style.display='block';
+}
+function updateDashboard(){
+    let tot=0,dig=0,csh=0;
+    accountLedgers.forEach(led=>{
+        if(!(led.name||'').trim())return;
+        const v=parseFloat(led.totalAmount)||0;
+        tot+=v;
+        if(led.method==='bKash'||led.method==='Nagad')dig+=v;
+        else csh+=v;
+    });
+    const activeLedgersCount=accountLedgers.filter(led=>(led.name||'').trim()).length;
+    document.getElementById('totalAmount').innerText=tot.toLocaleString('bn-BD')+' ৳';
+    document.getElementById('bkashAmount').innerText=dig.toLocaleString('bn-BD')+' ৳';
+    document.getElementById('cashAmount').innerText=csh.toLocaleString('bn-BD')+' ৳';
+    document.getElementById('totalCount').innerText=activeLedgersCount.toLocaleString('bn-BD')+' টি';
+}
+function renderDashboardBreakdown(){
+    const c=document.getElementById('dashboardMethodBreakdown');if(!c)return;
+    let b=0,n=0,cs=0;
+    accountLedgers.forEach(led=>{
+        if(!(led.name||'').trim())return;
+        const v=parseFloat(led.totalAmount)||0;
+        if(led.method==='bKash')b+=v;
+        else if(led.method==='Nagad')n+=v;
+        else cs+=v;
+    });
+    c.innerHTML=`<div class="report-box-item"><span><span class="badge badge-bkash">bKash</span> বিকাশ এপস্</span><strong>${b.toLocaleString('bn-BD')} ৳</strong></div><div class="report-box-item"><span><span class="badge badge-nagad">Nagad</span> নগদ এপস্</span><strong>${n.toLocaleString('bn-BD')} ৳</strong></div><div class="report-box-item"><span><span class="badge badge-cash">Cash</span> হাতে নগদ</span><strong>${cs.toLocaleString('bn-BD')} ৳</strong></div>`;
+}
+function renderReportsSection(){
+    const ml=document.getElementById('reportByMonthList'),mbl=document.getElementById('reportByMemberList');if(!ml||!mbl)return;
+    populateReportFilterOptions();
+    const rawName=document.getElementById('reportFilterName')?.value||'',nameQ=rawName.trim().toLowerCase(),desQ=(document.getElementById('reportFilterDesignation')?.value||'').trim(),yrQ=toBengaliYear((document.getElementById('reportFilterYear')?.value||'').trim()),moQ=(document.getElementById('reportFilterMonth')?.value||'').trim(),startD=(document.getElementById('reportStartDate')?.value||'').trim(),endD=(document.getElementById('reportEndDate')?.value||'').trim(),desLookup=getMemberDesignationLookup();
+    renderSelectedMemberDateRangeSummary(rawName,desQ,yrQ,moQ,startD,endD,desLookup);
+
+    const filtered=records.filter(r=>{
+        const rName=(r.name||'').trim();
+        if(!rName)return false;
+        const rDes=(r.designation||'').trim()||desLookup.get(`${rName.toLowerCase()}|${(r.phone||'').trim()}`)||'',rYr=toBengaliYear((r.year||'').trim()),rMo=(r.month||'').trim(),rDate=(r.date||'').trim();
+        if((nameQ&&!rName.toLowerCase().includes(nameQ))||(desQ&&rDes!==desQ)||(yrQ&&rYr!==yrQ&&!rMo.includes(yrQ))||(moQ&&!rMo.includes(moQ)))return false;
+        if(!isDateInRange(rDate,startD,endD))return false;
+        return true;
+    });
+
+    lastFilteredReportRecords=filtered;
+    const tags=[];
+    if(nameQ)tags.push(`নাম: ${rawName.trim()}`);if(desQ)tags.push(`পদবী: ${desQ}`);if(yrQ)tags.push(`বছর: ${yrQ}`);if(moQ)tags.push(`মাস: ${moQ}`);
+    if(startD||endD)tags.push(`তারিখ: ${startD||'শুরু'} থেকে ${endD||'শেষ'}`);
+    const badge=document.getElementById('reportActiveFilterBadge');if(badge)badge.textContent=tags.length?`ফিল্টার: ${tags.join(' | ')}`:'ফিল্টার: সকল ডাটা';
+    let sum=0;filtered.forEach(r=>sum+=parseFloat(r.amount)||0);
+    document.getElementById('filteredReportCount').textContent=filtered.length.toLocaleString('bn-BD')+' টি';
+    document.getElementById('filteredReportTotal').textContent=sum.toLocaleString('bn-BD')+' ৳';
+    const mt=new Map();filtered.forEach(r=>{const lbl=r.month||'অন্যান্য';mt.set(lbl,(mt.get(lbl)||0)+(parseFloat(r.amount)||0))});
+    ml.innerHTML=mt.size?Array.from(mt.entries()).map(([m,s])=>`<div class="report-box-item"><span><strong>${m}</strong></span><strong style="color:#0f766e">${s.toLocaleString('bn-BD')} ৳</strong></div>`).join(''):'<p style="color:var(--text-muted);font-size:14px">নির্বাচিত শর্তে কোনো মাসিক রিপোর্ট ডাটা নেই।</p>';
+    const map=new Map();
+    filtered.forEach(r=>{const n=(r.name||'').trim(),p=(r.phone||'').trim(),des=(r.designation||'').trim()||desLookup.get(`${n.toLowerCase()}|${p}`)||'সদস্য',k=`${n.toLowerCase()}|${p}`;if(!map.has(k))map.set(k,{name:n,designation:des,total:0});map.get(k).total+=parseFloat(r.amount)||0});
+    const ms=Array.from(map.values());
+    mbl.innerHTML=ms.length?ms.map(m=>`<div class="report-box-item"><span><strong>${m.name}</strong> <small style="color:var(--text-muted)">(${m.designation})</small></span><strong style="color:var(--primary-dark)">${m.total.toLocaleString('bn-BD')} ৳</strong></div>`).join(''):'<p style="color:var(--text-muted);font-size:14px">নির্বাচিত শর্তে কোনো সদস্যের রিপোর্ট ডাটা নেই।</p>';
+}
+function exportToCSV(){
+    const src=lastFilteredReportRecords.length||document.getElementById('memberReportSection')?.classList.contains('active')?lastFilteredReportRecords:records;
+    if(!src.length)return alert('ডাউনলোড করার মতো কোনো ডাটা নেই!');
+    let csv="\uFEFFআইডি নং,তারিখ,সদস্যের নাম,পিতার নাম,পদবী,মোবাইল নম্বর,মাসের নাম,মাধ্যম,ট্রানজেকশন আইডি,টাকার পরিমাণ\n";
+    src.forEach((r,i)=>csv+=`"ID-${i+1}",${r.date||''},"${r.name||''}","${r.fatherName||''}","${r.designation||''}",${r.phone||''},"${r.month||''}",${r.method||''},${r.trxId||''},${r.amount||0}\n`);
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));a.download="Org_Hisab_"+new Date().toISOString().slice(0,10)+".csv";
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+}
+
+ensureAutoDates();populateAccountYearDropdown();handlePaymentMethodChange(false);loadOrgTitle();updateLiveClock();setInterval(updateLiveClock,1000);
+persistAllData();prepareYanotForm();renderMembersDirectory();renderAccountLedgersTable();updateDashboard();renderDashboardBreakdown();renderTrxSearchReport();populateReportFilterOptions();renderReportsSection();syncAuthViewState();
+</script>
+</body>
+</html>

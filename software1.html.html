@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>মসজিদ ও সমাজ ক্যাশ বুক</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg-main:#0f172a;--bg-card:rgba(30,41,59,0.7);--primary:#0284c7;--primary-hover:#0369a1;--primary-light:rgba(56,189,248,0.15);--accent-cyan:#38bdf8;--accent-emerald:#10b981;--accent-rose:#f43f5e;--accent-amber:#f59e0b;--text-main:#f8fafc;--text-muted:#94a3b8;--border-color:rgba(255,255,255,0.08);--glass-glow:0 8px 32px 0 rgba(0,0,0,0.37)}
+html,body{max-width:100vw;overflow-x:hidden}
+*{box-sizing:border-box;font-family:'Hind Siliguri','Segoe UI',Tahoma,sans-serif;transition:all .25s cubic-bezier(.4,0,.2,1);-webkit-tap-highlight-color:transparent;min-width:0}
+body{background:radial-gradient(circle at top right,#1e1b4b,#0f172a,#020617);margin:0;padding:0;display:flex;color:var(--text-main);min-height:100vh;font-size:clamp(13px,1vw + 10px,15px);flex-direction:column;overflow-wrap:break-word;word-wrap:break-word}
+@media (min-width:769px){body{flex-direction:row}}
+.sidebar{width:100%;max-width:100%;background:rgba(15,23,42,0.95);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);color:var(--text-main);padding:12px 10px;box-shadow:0 4px 20px rgba(0,0,0,0.5);border-bottom:1px solid var(--border-color);z-index:100;flex-shrink:0;position:sticky;top:0}
+@media (min-width:769px){.sidebar{width:260px;min-height:100vh;padding:24px 14px;border-bottom:none;border-right:1px solid var(--border-color);position:relative}}
+.sidebar h2{font-size:clamp(16px,1.2vw + 12px,18px);font-weight:700;color:var(--accent-cyan);margin:0 0 10px;border-bottom:1px solid rgba(56,189,248,0.2);padding-bottom:8px;text-align:center;letter-spacing:.5px;text-shadow:0 0 10px rgba(56,189,248,0.3);overflow-wrap:break-word}
+@media (min-width:769px){.sidebar h2{font-size:22px;margin-bottom:20px;padding-bottom:12px}}
+.sidebar-menu{list-style:none;padding:0;margin:0;display:flex;overflow-x:auto;gap:8px;scrollbar-width:none;-ms-overflow-style:none;max-width:100%}
+.sidebar-menu::-webkit-scrollbar{display:none}
+@media (min-width:769px){.sidebar-menu{display:block;overflow-x:visible}}
+.sidebar-menu li{padding:8px 12px;margin-bottom:0;background:rgba(255,255,255,0.03);border-radius:10px;cursor:pointer;font-weight:600;font-size:13px;color:var(--text-muted);border:1px solid rgba(255,255,255,0.05);display:flex;align-items:center;white-space:nowrap;flex-shrink:0}
+@media (min-width:769px){.sidebar-menu li{padding:12px 14px;margin-bottom:10px;font-size:16px;white-space:normal;word-break:break-word}}
+.sidebar-menu li:hover{color:#fff;background:rgba(56,189,248,0.1);border-color:rgba(56,189,248,0.3)}
+.sidebar-menu li.active{background:linear-gradient(135deg,#0284c7 0%,#0d9488 100%);color:#fff;box-shadow:0 4px 14px rgba(2,132,199,0.35);border:none;font-weight:700}
+.main-content{flex:1;padding:14px 10px;background:transparent;width:100%;max-width:100%;overflow-x:hidden;position:relative;z-index:1}
+@media (min-width:769px){.main-content{padding:36px}}
+.container{max-width:1200px;margin:0 auto;width:100%}
+h1{text-align:center;color:#fff;margin-bottom:20px;font-size:clamp(19px,2.2vw + 12px,22px);line-height:1.35;font-weight:700;text-shadow:0 4px 20px rgba(0,0,0,0.6);letter-spacing:.5px;background:linear-gradient(to right,#38bdf8,#818cf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;overflow-wrap:break-word}
+@media (min-width:769px){h1{font-size:34px;margin-bottom:36px}}
+h2{color:var(--accent-cyan);font-size:clamp(15px,1.3vw + 11px,17px);line-height:1.4;font-weight:600;margin-top:0;border-bottom:1px solid var(--border-color);padding-bottom:10px;margin-bottom:16px;overflow-wrap:break-word}
+@media (min-width:769px){h2{font-size:20px;padding-bottom:12px;margin-bottom:20px}}
+.dashboard{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:24px;width:100%}
+@media (min-width:560px){.dashboard{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:960px){.dashboard{grid-template-columns:repeat(3,1fr);gap:24px;margin-bottom:32px}}
+.card{width:100%;padding:16px;border-radius:16px;color:#fff;text-align:center;position:relative;overflow:hidden;border:1px solid rgba(255,255,255,0.12);backdrop-filter:blur(16px);display:flex;flex-direction:column;justify-content:center;align-items:center}
+@media (min-width:769px){.card{padding:24px;border-radius:20px}}
+.card::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(circle,rgba(255,255,255,0.1) 0%,transparent 60%);pointer-events:none}
+.income-card{background:linear-gradient(135deg,rgba(16,185,129,0.2) 0%,rgba(5,150,105,0.4) 100%);box-shadow:0 12px 30px rgba(16,185,129,0.15);border-top:2px solid #10b981}
+.expense-card{background:linear-gradient(135deg,rgba(244,63,94,0.2) 0%,rgba(225,29,72,0.4) 100%);box-shadow:0 12px 30px rgba(244,63,94,0.15);border-top:2px solid #f43f5e}
+.account-filter-card{cursor:pointer}
+.account-filter-card:focus-visible{outline:2px solid var(--accent-cyan);outline-offset:3px}
+.account-filter-card.selected-filter{outline:2px solid #fff;outline-offset:3px}
+.balance-card{background:linear-gradient(135deg,rgba(56,189,248,0.2) 0%,rgba(37,99,235,0.4) 100%);box-shadow:0 12px 30px rgba(56,189,248,0.15);border-top:2px solid #38bdf8}
+.card h3{margin:0 0 6px;font-size:12px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;font-weight:600;overflow-wrap:break-word;max-width:100%}
+.card h2{color:#fff;border:none;padding:0;font-size:clamp(20px,2.5vw + 12px,24px);line-height:1.25;font-weight:700;margin:0;text-shadow:0 2px 10px rgba(0,0,0,0.3);word-break:break-word;max-width:100%}
+@media (min-width:769px){.card h3{font-size:13px;letter-spacing:1.5px}.card h2{font-size:32px}}
+.form-section,.table-section{background:var(--bg-card);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);padding:16px;border-radius:16px;box-shadow:var(--glass-glow);margin-bottom:20px;border:1px solid var(--border-color);width:100%;max-width:100%;position:relative;clear:both}
+@media (min-width:769px){.form-section,.table-section{padding:30px;border-radius:20px;margin-bottom:32px}}
+.form-group{display:flex;flex-direction:column;gap:12px;margin-bottom:12px;width:100%;align-items:stretch}
+@media (min-width:769px){.form-group{flex-direction:row;flex-wrap:wrap;gap:16px;margin-bottom:16px;align-items:center}}
+.form-group > div{flex:1 1 180px;max-width:100%}
+.form-group input,.form-group select,.form-group button,.form-group textarea{padding:11px 12px;border:1px solid rgba(255,255,255,0.1);border-radius:12px;font-size:14px;line-height:1.4;outline:none;color:#fff;background-color:rgba(15,23,42,0.6);width:100%;max-width:100%}
+@media (min-width:769px){.form-group input,.form-group select{flex:1 1 160px;width:auto}.form-group input,.form-group select,.form-group button,.form-group textarea{font-size:15px;padding:12px 16px}}
+.form-group input::placeholder,.form-group textarea::placeholder{color:#64748b;font-size:13px}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--accent-cyan);box-shadow:0 0 15px rgba(56,189,248,0.25);background-color:rgba(15,23,42,0.85)}
+.btn-add{background:linear-gradient(135deg,#10b981 0%,#059669 100%);color:#fff;border:none;cursor:pointer;font-weight:700;font-size:15px;line-height:1.35;border-radius:12px;padding:12px 18px;box-shadow:0 6px 20px rgba(16,185,129,0.25);width:100%;max-width:100%;text-align:center}
+@media (min-width:769px){.btn-add{width:auto;font-size:16px}}
+.btn-add:hover{background:linear-gradient(135deg,#059669 0%,#047857 100%);transform:translateY(-2px);box-shadow:0 8px 25px rgba(16,185,129,0.35)}
+.btn-add:active{transform:translateY(0)}
+.btn-edit{background:linear-gradient(135deg,#f59e0b 0%,#d97706 100%);color:#fff;border:none;padding:6px 12px;border-radius:8px;cursor:pointer;font-weight:600;font-size:12px;margin-right:4px;margin-bottom:4px;box-shadow:0 4px 12px rgba(245,158,11,0.25);white-space:nowrap}
+.btn-edit:hover{background:linear-gradient(135deg,#d97706 0%,#b45309 100%)}
+.btn-msg{background:linear-gradient(135deg,#0284c7 0%,#0369a1 100%);color:#fff;border:none;padding:6px 12px;border-radius:8px;cursor:pointer;font-weight:600;font-size:12px;margin-right:4px;margin-bottom:4px;box-shadow:0 4px 12px rgba(2,132,199,0.25);white-space:nowrap}
+.btn-msg:hover{background:linear-gradient(135deg,#0369a1 0%,#075985 100%)}
+.btn-delete{background:linear-gradient(135deg,#f43f5e 0%,#e11d48 100%);color:#fff;border:none;padding:6px 12px;border-radius:8px;cursor:pointer;font-weight:600;font-size:12px;margin-bottom:4px;box-shadow:0 4px 12px rgba(244,63,94,0.25);white-space:nowrap}
+.btn-delete:hover{background:linear-gradient(135deg,#e11d48 0%,#be123c 100%)}
+.table-wrapper{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px}
+table{width:100%;border-collapse:separate;border-spacing:0;margin-top:10px;border-radius:12px;overflow:hidden;border:1px solid var(--border-color);background:rgba(15,23,42,0.5);min-width:560px}
+th,td{padding:10px 12px;text-align:left;vertical-align:middle;overflow-wrap:break-word}
+@media (min-width:769px){th,td{padding:14px 18px}table{margin-top:16px;border-radius:14px}}
+th{background:rgba(15,23,42,0.8);color:var(--accent-cyan);font-weight:700;border-bottom:2px solid var(--border-color);text-transform:uppercase;font-size:13px;letter-spacing:.5px;white-space:nowrap}
+td{border-bottom:1px solid rgba(255,255,255,0.03);color:#cbd5e1;font-size:13px;line-height:1.4}
+tr:last-child td{border-bottom:none}
+tr:hover td{background-color:rgba(255,255,255,0.02);color:#fff}
+.income-text{color:#34d399!important;font-weight:700;font-size:14px;white-space:nowrap}
+.expense-text{color:#fb7185!important;font-weight:700;font-size:14px;white-space:nowrap}
+.page-section{display:none;width:100%;max-width:100%}
+.page-section.active{display:block;animation:fadeIn .3s ease-in-out}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.search-results{border:1px solid var(--accent-cyan);border-radius:12px;max-height:200px;overflow-y:auto;margin-top:6px;display:none;background:#0f172a;position:relative;width:100%;z-index:20;box-shadow:0 15px 30px rgba(0,0,0,0.8)}
+.search-item{padding:10px 14px;cursor:pointer;border-bottom:1px solid rgba(255,255,255,0.05);color:#e2e8f0;font-size:13px;line-height:1.4;overflow-wrap:break-word}
+.search-item:hover{background-color:rgba(56,189,248,0.15);color:var(--accent-cyan)}
+.member-info-box{background:rgba(56,189,248,0.05);border:1px solid rgba(56,189,248,0.2);padding:16px;border-radius:14px;margin:16px 0;display:none;width:100%;max-width:100%;position:relative;clear:both}
+.member-info-box h3{font-size:15px;font-weight:600;overflow-wrap:break-word}
+.centered-info-field{display:flex;flex-direction:column;align-items:center;text-align:center;width:100%}
+.centered-info-field label{text-align:center;display:block;width:100%}
+.centered-info-field input{text-align:center!important;width:100%}
+.month-checkbox-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;background:rgba(15,23,42,0.6);padding:12px;border-radius:14px;border:1px solid var(--border-color);margin:16px 0;width:100%}
+@media (min-width:480px){.month-checkbox-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:769px){.month-checkbox-grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;padding:20px;border-radius:16px;margin:20px 0}}
+.month-item{display:flex;align-items:center;gap:8px;font-size:13px;line-height:1.35;font-weight:500;color:#cbd5e1;cursor:pointer;padding:6px;border-radius:8px;overflow-wrap:break-word}
+@media (min-width:769px){.month-item{font-size:15px;gap:10px}}
+.month-item:hover{background:rgba(255,255,255,0.05)}
+.month-item input[type=checkbox]{width:18px;height:18px;flex-shrink:0;accent-color:var(--accent-cyan);cursor:pointer}
+.month-item input[type=checkbox]:disabled{cursor:not-allowed;opacity:.5}
+.month-item.disabled-month{opacity:.6;color:#f43f5e!important;cursor:not-allowed}
+.total-pay-box{background:linear-gradient(135deg,#059669 0%,#10b981 100%);color:#fff;padding:14px;border-radius:14px;font-size:clamp(16px,2vw + 10px,18px);line-height:1.35;font-weight:700;text-align:center;margin-bottom:16px;box-shadow:0 10px 25px rgba(16,185,129,0.25);overflow-wrap:break-word}
+@media (min-width:769px){.total-pay-box{font-size:22px;padding:18px;border-radius:16px;margin-bottom:20px}}
+.msg-modal{display:none;position:fixed;z-index:200;left:0;top:0;width:100%;height:100%;background-color:rgba(2,6,23,0.85);backdrop-filter:blur(10px);align-items:center;justify-content:center;padding:16px;overflow-y:auto}
+.msg-modal-content{background:linear-gradient(145deg,#1e293b,#0f172a);padding:24px;border-radius:20px;width:100%;max-width:380px;text-align:center;box-shadow:0 30px 60px rgba(0,0,0,0.8);border:1px solid var(--border-color);overflow-wrap:break-word}
+.msg-modal-content h3{margin-top:0;color:#fff;font-size:18px}
+.msg-option-btn{display:block;width:100%;padding:12px;margin:12px 0;border:none;border-radius:12px;font-size:14px;line-height:1.35;font-weight:600;cursor:pointer;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,0.3);overflow-wrap:break-word}
+.btn-whatsapp{background:linear-gradient(135deg,#25D366 0%,#128C7E 100%)}
+.btn-imo{background:linear-gradient(135deg,#00A3E0 0%,#0077A3 100%)}
+.close-modal{background-color:#334155;color:#fff;border:none;padding:8px 20px;border-radius:10px;cursor:pointer;margin-top:10px;font-weight:600;font-size:13px}
+.nid-img-preview{width:50px;height:35px;object-fit:cover;border-radius:6px;border:1px solid rgba(255,255,255,0.2);max-width:100%}
+.acc-toggle-btns{display:flex;gap:10px;margin-bottom:16px;flex-direction:column;width:100%}
+@media (min-width:480px){.acc-toggle-btns{flex-direction:row}}
+.acc-toggle-btn{flex:1;width:100%;padding:10px;border:1px solid var(--border-color);border-radius:12px;font-weight:600;cursor:pointer;background:rgba(15,23,42,0.6);color:var(--text-muted);font-size:14px;line-height:1.35;overflow-wrap:break-word}
+.acc-toggle-btn.active-inc{background:linear-gradient(135deg,#10b981 0%,#059669 100%);color:#fff;border:none;box-shadow:0 8px 20px rgba(16,185,129,0.3)}
+.acc-toggle-btn.active-exp{background:linear-gradient(135deg,#f43f5e 0%,#e11d48 100%);color:#fff;border:none;box-shadow:0 8px 20px rgba(244,63,94,0.3)}
+input[readonly],select[readonly]{background:rgba(15,23,42,0.8)!important;color:#94a3b8!important;border-color:rgba(255,255,255,0.05)!important}
+label{color:var(--text-muted);font-size:12px;line-height:1.35;font-weight:500;overflow-wrap:break-word}
+small{font-size:11px;line-height:1.35;overflow-wrap:break-word}
+.calculator-wrapper{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;align-items:flex-start;flex-direction:column;width:100%}
+@media (min-width:769px){.calculator-wrapper{flex-direction:row;gap:28px}}
+.calc-card{background:var(--bg-card);backdrop-filter:blur(16px);padding:16px;border-radius:20px;border:1px solid var(--border-color);box-shadow:var(--glass-glow);width:100%;max-width:100%;position:relative}
+@media (min-width:769px){.calc-card{padding:24px;border-radius:24px;max-width:340px}}
+.calc-display{background:rgba(15,23,42,0.95);border:1px solid var(--border-color);border-radius:14px;padding:12px;margin-bottom:16px;text-align:right;word-wrap:break-word;word-break:break-all;overflow-wrap:anywhere}
+@media (min-width:769px){.calc-display{padding:16px;border-radius:16px;margin-bottom:20px}}
+.calc-history-expr{color:var(--text-muted);font-size:13px;min-height:18px}
+.calc-main-val{color:#fff;font-size:clamp(22px,3vw + 12px,26px);line-height:1.2;font-weight:700;margin-top:4px}
+@media (min-width:769px){.calc-main-val{font-size:32px}}
+.calc-buttons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%}
+@media (min-width:769px){.calc-buttons{gap:12px}}
+.calc-btn{padding:14px 6px;font-size:16px;line-height:1.2;font-weight:600;border:1px solid rgba(255,255,255,0.08);border-radius:12px;background:rgba(30,41,59,0.8);color:var(--text-main);cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,0.2);display:flex;align-items:center;justify-content:center;width:100%}
+@media (min-width:769px){.calc-btn{padding:16px;font-size:18px;border-radius:14px}}
+.calc-btn:hover{background:rgba(56,189,248,0.15);border-color:var(--accent-cyan);color:#fff}
+.calc-btn:active{transform:scale(.95)}
+.calc-btn.op{background:rgba(2,132,199,0.25);color:var(--accent-cyan)}
+.calc-btn.clear{background:rgba(244,63,94,0.2);color:#f43f5e}
+.calc-btn.equals{background:linear-gradient(135deg,#10b981 0%,#059669 100%);color:#fff;grid-column:span 2;font-weight:700}
+.calc-history-panel{flex:1 1 280px;width:100%;max-width:100%;background:var(--bg-card);backdrop-filter:blur(16px);padding:16px;border-radius:20px;border:1px solid var(--border-color);box-shadow:var(--glass-glow);position:relative}
+@media (min-width:769px){.calc-history-panel{padding:24px;border-radius:24px;max-width:500px;min-width:280px}}
+.calc-history-list{max-height:250px;overflow-y:auto;margin-top:12px}
+@media (min-width:769px){.calc-history-list{max-height:380px;margin-top:14px}}
+.calc-history-item{background:rgba(15,23,42,0.6);border:1px solid var(--border-color);border-radius:12px;padding:10px 12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.calc-history-item .expr{color:var(--text-muted);font-size:12px;overflow-wrap:break-word}
+.calc-history-item .res{color:var(--accent-cyan);font-size:16px;font-weight:700;overflow-wrap:break-word}
+</style>
+</head>
+<body>
+<div class="sidebar">
+    <h2>মেনু তালিকা</h2>
+    <ul class="sidebar-menu">
+        <li class="active" onclick="showSection('member-info-section',this)">১. ইয়ানত সদস্যদের তথ্য</li>
+        <li onclick="showSection('member-acc-section',this)">২. ইয়ানত সদস্যদের হিসাব</li>
+        <li onclick="showSection('imam-section',this)">৩. ইমাম সাহেবের তথ্য ও ইয়ানত</li>
+        <li onclick="showSection('accounts-section',this)">৪. মসজিদের আয় ও ব্যয়</li>
+        <li onclick="showSection('calculator-section',this)">৫. ক্যালকুলেটর</li>
+    </ul>
+</div>
+<div class="main-content">
+    <div class="container">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+            <span id="user-role-badge" style="background:rgba(56,189,248,0.2);color:var(--accent-cyan);padding:4px 12px;border-radius:8px;font-size:12px;font-weight:bold;overflow-wrap:break-word;">মোড: লোডিং...</span>
+            <button id="auth-toggle-btn" class="btn-msg" style="padding:6px 14px;font-size:12px;margin:0;" onclick="handleAuthAction()">লগইন / মোড পরিবর্তন</button>
+        </div>
+        <h1>🕌 আটবাড়ী আলমদী বাইতুন নুর জামে মসজিদ</h1>
+
+        <div id="member-info-section" class="page-section active">
+            <div id="মাহদী-login-box" class="form-section" style="background:linear-gradient(135deg,rgba(2,132,199,0.15),rgba(15,23,42,0.9));border:1px solid var(--accent-cyan);margin-bottom:20px;">
+                <h2 style="color:var(--accent-cyan);font-size:16px;margin-bottom:12px;">🔒 এডিটর / এডমিন লগইন বক্স</h2>
+                <div class="form-group" style="margin-bottom:0;">
+                    <input type="text" id="admin-login-id" placeholder="আইডি (ID)" style="border-color:rgba(56,189,248,0.3);">
+                    <input type="password" id="admin-login-pass" placeholder="পাসওয়ার্ড (Password)" style="border-color:rgba(56,189,248,0.3);">
+                    <button type="button" class="btn-add" style="width:auto;padding:10px 24px;" onclick="verifyAdminLogin()">লগইন করুন</button>
+                </div>
+            </div>
+            <div class="form-section admin-only-element">
+                <h2 id="m-form-title">নতুন সদস্য যোগ করুন</h2>
+                <form id="member-info-form">
+                    <input type="hidden" id="m-edit-index" value="-1">
+                    <div class="form-group">
+                        <input type="text" id="m-id" readonly title="ক্রমিক নং">
+                        <input type="text" id="m-name" placeholder="সদস্যের নাম" required>
+                        <input type="text" id="m-father" placeholder="পিতার নাম" required>
+                        <input type="text" id="m-mobile" placeholder="মোবাইল নম্বর">
+                        <input type="number" id="m-rate" placeholder="মাসিক ইয়ানত হার (৳)" required>
+                        <button type="submit" id="m-submit-btn" class="btn-add">সেভ করুন</button>
+                    </div>
+                </form>
+            </div>
+            <div class="table-section">
+                <h2>সদস্যদের তালিকা</h2>
+                <div class="table-wrapper">
+                    <table>
+                        <thead><tr><th>ক্র. নং</th><th>নাম</th><th>পিতার নাম</th><th>মোবাইল</th><th>মাসিক হার (৳)</th><th class="admin-only-col">অ্যাকশন</th></tr></thead>
+                        <tbody id="member-info-list"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="member-acc-section" class="page-section">
+            <div class="form-section">
+                <h2>সদস্য ইয়ানত হিসাব</h2>
+                <div style="position:relative;width:100%;">
+                    <input type="text" id="search-member-input" class="search-box" style="width:100%;padding:12px;font-size:14px;border:2px solid var(--accent-cyan);" placeholder="🔍 ক্র. নং অথবা সদস্যের নামের প্রথম অক্ষর টাইপ করুন..." onkeyup="searchMemberDynamic()">
+                    <div id="search-results-list" class="search-results"></div>
+                </div>
+                <div id="selected-member-card" class="member-info-box">
+                    <h3 style="margin-top:0;color:var(--accent-cyan);">সদস্যের বিবরণ:</h3>
+                    <div class="form-group">
+                        <div><label style="font-size:12px;">ক্রমিক নং</label><input type="text" id="box-m-id" readonly></div>
+                        <div><label style="font-size:12px;">সদস্যের নাম</label><input type="text" id="box-m-name" readonly></div>
+                        <div><label style="font-size:12px;">পিতার নাম</label><input type="text" id="box-m-father" readonly></div>
+                        <div><label style="font-size:12px;">মোবাইল নম্বর</label><input type="text" id="box-m-mobile" readonly></div>
+                        <div><label style="font-size:12px;">মাসিক ইয়ানত হার (৳)</label><input type="text" id="box-m-rate" readonly style="font-weight:bold;color:#34d399!important;"></div>
+                    </div>
+                </div>
+                <div id="months-selection-wrapper" style="display:none;" onkeydown="handleMonthEnterKey(event)">
+                    <input type="hidden" id="yanat-acc-edit-index" value="-1">
+                    <div style="margin-bottom:15px;display:flex;gap:15px;flex-wrap:wrap;">
+                        <div style="flex:1 1 150px;"><label style="font-weight:bold;color:#e2e8f0;display:block;margin-bottom:5px;font-size:14px;">বছর নির্বাচন করুন:</label><select id="yanat-year-select" style="padding:10px;font-size:14px;width:100%;background:rgba(15,23,42,0.8);color:#fff;border:1px solid var(--border-color);border-radius:10px;" onchange="updateMemberMonthCheckboxes()"></select></div>
+                        <div style="flex:1 1 150px;"><label style="font-weight:bold;color:#e2e8f0;display:block;margin-bottom:5px;font-size:14px;">পরিশোধের তারিখ:</label><input type="date" id="yanat-payment-date" style="padding:10px;font-size:14px;width:100%;"></div>
+                    </div>
+                    <h3 style="color:#e2e8f0;margin-bottom:5px;font-size:15px;">মাস ও ঈদ নির্বাচন করুন (সিলেক্ট করে Enter চাপুন):</h3>
+                    <div class="month-checkbox-grid" id="member-month-grid"></div>
+                    <div class="total-pay-box">মোট টাকার পরিমাণ: ৳ <span id="calculated-total-amount">0</span></div>
+                    <button type="button" id="btn-save-yanat-acc" class="btn-add admin-only-element" style="width:100%;padding:12px;font-size:15px;" onclick="saveMemberPayment()">হিসাব সেভ করুন</button>
+                </div>
+            </div>
+            <div class="table-section">
+                <h2>সংগৃহীত ইয়ানত পরিশোধের ইতিহাস</h2>
+                <div class="table-wrapper">
+                    <table>
+                        <thead><tr><th>তারিখ</th><th>বছর</th><th>ক্র. নং</th><th>সদস্যের নাম</th><th>পরিশোধিত মাস/ঈদ</th><th>মোট আদায় (৳)</th><th style="min-width:160px;" class="admin-only-col">অ্যাকশন</th></tr></thead>
+                        <tbody id="member-acc-list"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="imam-section" class="page-section">
+            <div class="form-section admin-only-element">
+                <h2 id="imam-form-title">ইমাম সাহেবের তথ্য যোগ করুন</h2>
+                <form id="imam-info-form">
+                    <input type="hidden" id="imam-edit-index" value="-1">
+                    <div class="form-group">
+                        <input type="text" id="imam-id" readonly title="অটো ক্র. নং">
+                        <input type="text" id="imam-name" placeholder="ইমামের নাম" required>
+                        <input type="text" id="imam-father" placeholder="পিতার নাম" required>
+                        <input type="text" id="imam-address" placeholder="পূর্ণ ঠিকানা" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="text" id="imam-nid" placeholder="এনআইডি নম্বর" required>
+                        <div style="flex:1 1 180px;width:100%;"><label style="font-size:12px;">এনআইডি ছবি:</label><input type="file" id="imam-nid-img" accept="image/*" style="width:100%;"></div>
+                        <input type="date" id="imam-join-date" required title="তারিখ">
+                        <input type="number" id="imam-rate" placeholder="মাসিক ইয়ানত পরিমাণ (৳)" required>
+                        <button type="submit" id="imam-submit-btn" class="btn-add">সেভ করুন</button>
+                    </div>
+                </form>
+            </div>
+            <div class="table-section">
+                <h2>ইমামদের তালিকা</h2>
+                <div class="table-wrapper">
+                    <table>
+                        <thead><tr><th>ক্র. নং</th><th>নাম</th><th>পিতার নাম</th><th>ঠিকানা</th><th>এনআইডি</th><th>এনআইডি ছবি</th><th>তারিখ</th><th>মাসিক ইয়ানত (৳)</th><th class="admin-only-col">অ্যাকশন</th></tr></thead>
+                        <tbody id="imam-info-list"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="form-section">
+                <h2>ইমাম সাহেবের বেতন/ইয়ানত প্রদান</h2>
+                <div style="position:relative;width:100%;">
+                    <input type="text" id="search-imam-input" class="search-box" style="width:100%;padding:12px;font-size:14px;border:2px solid var(--accent-cyan);" placeholder="🔍 ক্র. নং অথবা ইমাম সাহেবের নামের প্রথম অক্ষর টাইপ করুন..." onkeyup="searchImamDynamic()">
+                    <div id="search-imam-results-list" class="search-results"></div>
+                </div>
+                <div id="selected-imam-card" class="member-info-box">
+                    <h3 style="margin-top:0;color:var(--accent-cyan);">ইমাম সাহেবের বিবরণ:</h3>
+                    <div class="form-group">
+                        <div class="centered-info-field"><label style="font-size:12px;">ক্রমিক নং</label><input type="text" id="box-i-id" readonly></div>
+                        <div class="centered-info-field"><label style="font-size:12px;">নাম</label><input type="text" id="box-i-name" readonly></div>
+                        <div class="centered-info-field"><label style="font-size:12px;">পিতার নাম</label><input type="text" id="box-i-father" readonly></div>
+                        <div class="centered-info-field"><label style="font-size:12px;">মাসিক প্রদেয় (৳)</label><input type="text" id="box-i-rate" readonly style="font-weight:bold;color:#34d399!important;"></div>
+                    </div>
+                </div>
+                <div id="imam-months-selection-wrapper" style="display:none;">
+                    <div style="margin-bottom:15px;display:flex;gap:15px;flex-wrap:wrap;">
+                        <div style="flex:1 1 150px;"><label style="font-weight:bold;color:#e2e8f0;display:block;margin-bottom:5px;font-size:14px;">বছর নির্বাচন করুন:</label><select id="imam-year-select" style="padding:10px;font-size:14px;width:100%;background:rgba(15,23,42,0.8);color:#fff;border:1px solid var(--border-color);border-radius:10px;" onchange="updateImamMonthCheckboxes()"></select></div>
+                        <div style="flex:1 1 150px;"><label style="font-weight:bold;color:#e2e8f0;display:block;margin-bottom:5px;font-size:14px;">পরিশোধের তারিখ:</label><input type="date" id="imam-payment-date" style="padding:10px;font-size:14px;width:100%;"></div>
+                    </div>
+                    <h3 style="color:#e2e8f0;margin-bottom:5px;font-size:15px;">মাস ও ঈদ নির্বাচন করুন:</h3>
+                    <div class="month-checkbox-grid" id="imam-month-grid"></div>
+                    <div class="total-pay-box">মোট প্রদেয় বেতন: ৳ <span id="imam-calculated-total-amount">0</span></div>
+                    <button type="button" class="btn-add admin-only-element" style="width:100%;padding:12px;font-size:15px;" onclick="saveImamPayment()">বেতন প্রদান সম্পূর্ণ করুন</button>
+                </div>
+            </div>
+            <div class="table-section">
+                <h2>ইমাম সাহেবের বেতন পরিশোধ ইতিহাস</h2>
+                <div style="background:rgba(15,23,42,0.5);padding:14px;border-radius:12px;margin-bottom:16px;border:1px solid rgba(255,255,255,0.08);">
+                    <h3 style="margin-top:0;font-size:14px;color:#e2e8f0;">📅 তারিখ অনুযায়ী ফিল্টার করে দেখুন:</h3>
+                    <div style="display:flex;gap:10px;align-items:stretch;flex-direction:column;">
+                        <div style="width:100%;"><label style="font-size:12px;">শুরু তারিখ:</label><input type="date" id="filter-start-date" style="padding:10px;border-radius:8px;width:100%;"></div>
+                        <div style="width:100%;"><label style="font-size:12px;">শেষ তারিখ:</label><input type="date" id="filter-end-date" style="padding:10px;border-radius:8px;width:100%;"></div>
+                        <div style="display:flex;gap:8px;width:100%;flex-wrap:wrap;">
+                            <button class="btn-add" style="padding:10px;font-size:13px;flex:1 1 120px;" onclick="renderImamAccHistory()">ফিল্টার করুন</button>
+                            <button class="btn-delete" style="padding:10px;font-size:13px;background:#64748b;flex:1 1 120px;" onclick="resetImamFilter()">রিসেট</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead><tr><th>তারিখ</th><th>বছর</th><th>ক্র. নং</th><th>ইমামের নাম</th><th>পরিশোধিত মাস/ঈদ</th><th>মোট পরিশোধ (৳)</th><th class="admin-only-col">অ্যাকশন</th></tr></thead>
+                        <tbody id="imam-acc-list"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="accounts-section" class="page-section">
+            <div class="dashboard">
+                <div class="card income-card account-filter-card" role="button" tabindex="0" aria-pressed="false" onclick="filterAccountList('income')" onkeydown="handleAccountCardKey(event,'income')"><h3>মোট আয়</h3><h2 id="total-income">৳ 0</h2></div>
+                <div class="card expense-card account-filter-card" role="button" tabindex="0" aria-pressed="false" onclick="filterAccountList('expense')" onkeydown="handleAccountCardKey(event,'expense')"><h3>মোট ব্যয়</h3><h2 id="total-expense">৳ 0</h2></div>
+                <div class="card balance-card"><h3>মোট অবশিষ্ট (ফান্ড)</h3><h2 id="net-balance">৳ 0</h2></div>
+            </div>
+            <div class="form-section admin-only-element">
+                <h2>মসজিদের আয় ও ব্যয় এন্ট্রি করুন</h2>
+                <div class="acc-toggle-btns">
+                    <button type="button" id="btn-toggle-inc" class="acc-toggle-btn active-inc" onclick="switchAccType('income')">➕ আয়ের বিবরণী</button>
+                    <button type="button" id="btn-toggle-exp" class="acc-toggle-btn" onclick="switchAccType('expense')">➖ ব্যয়ের বিবরণী</button>
+                </div>
+                <form id="acc-form">
+                    <input type="hidden" id="acc-type" value="income">
+                    <div class="form-group">
+                        <input type="date" id="acc-date" required>
+                        <input type="text" id="acc-person" placeholder="দাতার নাম (আয়) / গ্রহীতার নাম (ব্যয়)">
+                        <input type="text" id="acc-address" placeholder="পূর্ণ ঠিকানা">
+                    </div>
+                    <div class="form-group">
+                        <input type="text" id="acc-description" placeholder="আয়/ব্যয়ের খাত বা বিবরণ (হাতে লিখুন)" required>
+                        <input type="number" id="acc-amount" placeholder="টাকার পরিমাণ (৳)" required>
+                        <button type="submit" id="acc-save-btn" class="btn-add">সেভ করুন</button>
+                    </div>
+                </form>
+            </div>
+            <div class="table-section">
+                <h2>আয়/ ব্যায় সার্বিক হিসাবের তালিকা</h2>
+                <div class="table-wrapper">
+                    <table>
+                        <thead><tr><th>তারিখ</th><th>ধরণ</th><th>দাতার/গ্রহীতার নাম</th><th>ঠিকানা</th><th>বিবরণ / খাত</th><th>পরিমাণ (৳)</th><th class="admin-only-col">অ্যাকশন</th></tr></thead>
+                        <tbody id="transaction-list"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="calculator-section" class="page-section">
+            <div class="calculator-wrapper">
+                <div class="calc-card">
+                    <h2>🧮 হিসাবের ক্যালকুলেটর</h2>
+                    <div class="calc-display"><div class="calc-history-expr" id="calc-expression"></div><div class="calc-main-val" id="calc-display-val">0</div></div>
+                    <div class="calc-buttons">
+                        <button class="calc-btn clear" onclick="calcClearAll()">C</button><button class="calc-btn clear" onclick="calcBackSpace()">⌫</button><button class="calc-btn op" onclick="calcInputOp('%')">%</button><button class="calc-btn op" onclick="calcInputOp('÷')">÷</button>
+                        <button class="calc-btn" onclick="calcInputNum('7')">7</button><button class="calc-btn" onclick="calcInputNum('8')">8</button><button class="calc-btn" onclick="calcInputNum('9')">9</button><button class="calc-btn op" onclick="calcInputOp('×')">×</button>
+                        <button class="calc-btn" onclick="calcInputNum('4')">4</button><button class="calc-btn" onclick="calcInputNum('5')">5</button><button class="calc-btn" onclick="calcInputNum('6')">6</button><button class="calc-btn op" onclick="calcInputOp('-')">-</button>
+                        <button class="calc-btn" onclick="calcInputNum('1')">1</button><button class="calc-btn" onclick="calcInputNum('2')">2</button><button class="calc-btn" onclick="calcInputNum('3')">3</button><button class="calc-btn op" onclick="calcInputOp('+')">+</button>
+                        <button class="calc-btn" onclick="calcInputNum('0')">0</button><button class="calc-btn" onclick="calcInputNum('00')">00</button><button class="calc-btn" onclick="calcInputNum('.')">.</button><button class="calc-btn equals" onclick="calcEvaluate()">=</button>
+                    </div>
+                </div>
+                <div class="calc-history-panel">
+                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--border-color);padding-bottom:10px;">
+                        <h2 style="margin:0;border:none;padding:0;">📜 হিসাবের ইতিহাস</h2>
+                        <button class="btn-delete" style="padding:4px 10px;font-size:11px;" onclick="clearCalcHistory()">ইতিহাস মুছুন</button>
+                    </div>
+                    <div class="calc-history-list" id="calc-history-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="messageModal" class="msg-modal">
+    <div class="msg-modal-content">
+        <h3>মেসেজ পাঠানোর মাধ্যম</h3>
+        <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px;">মেসেজ পাঠাতে যেকোনো একটি মাধ্যম নির্বাচন করুন:</p>
+        <button class="msg-option-btn btn-whatsapp" onclick="sendViaWhatsApp()">WhatsApp এ মেসেজ দিন</button>
+        <button class="msg-option-btn btn-imo" onclick="sendViaImo()">imo এ মেসেজ দিন</button>
+        <button class="close-modal" onclick="closeMsgModal()">বন্ধ করুন</button>
+    </div>
+</div>
+
+<script>
+const WEB_APP_URL="YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE",ADMIN_PASSWORD="66986450";
+const MONTHS=["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর","ঈদুল ফিতর","ঈদুল আজহা"];
+let userRole=sessionStorage.getItem('mosque_user_role')||'viewer';
+let transactions=JSON.parse(localStorage.getItem('mosque_accounts'))||[],members=JSON.parse(localStorage.getItem('mosque_members'))||[],memberAccounts=JSON.parse(localStorage.getItem('mosque_member_acc'))||[],imams=JSON.parse(localStorage.getItem('mosque_imams'))||[],imamAccounts=JSON.parse(localStorage.getItem('mosque_imam_acc'))||[],calcLogs=JSON.parse(localStorage.getItem('mosque_calc_logs'))||[];
+let activeAccountFilter='all',activeSelectedMember=null,activeSelectedImam=null,currentSmsData=null;
+
+function formatSerialID(num){return String(num).padStart(3,'0');}
+
+function buildMonthGrid(containerId,prefix,onChangeFn){
+    const grid=document.getElementById(containerId);
+    grid.innerHTML=MONTHS.map((m,i)=>{
+        const eidStyle=i>=12?' style="color:#fb923c;font-weight:bold;"':'';
+        return `<label class="month-item" id="lbl-${prefix}-${i}"${eidStyle}><input type="checkbox" value="${m}" onchange="${onChangeFn}()"><span class="m-text">${m}</span></label>`;
+    }).join('');
+}
+buildMonthGrid('member-month-grid','m','calculateTotalPay');
+buildMonthGrid('imam-month-grid','i','calculateImamTotalPay');
+
+function refreshAllViews(){renderMembers();renderMemberAccHistory();renderImams();renderImamAccHistory();updateApp();}
+function applyUserRoleUI(){
+    const adminEls=document.querySelectorAll('.admin-only-element,.admin-only-col'),roleBadge=document.getElementById('user-role-badge'),authBtn=document.getElementById('auth-toggle-btn'),adminLoginBox=document.getElementById('admin-login-box');
+    if(userRole==='admin'){adminEls.forEach(el=>el.style.display='');roleBadge.innerText='মোড: অ্যাডমিন (সম্পূর্ণ এক্সেস)';roleBadge.style.background='rgba(16,185,129,0.2)';roleBadge.style.color='#34d399';authBtn.innerText='লগআউট (ভিউয়ার হোন)';if(adminLoginBox)adminLoginBox.style.display='none';}
+    else{adminEls.forEach(el=>el.style.display='none');roleBadge.innerText='মোড: ভিউয়ার (শুধুমাত্র দেখার জন্য)';roleBadge.style.background='rgba(56,189,248,0.2)';roleBadge.style.color='var(--accent-cyan)';authBtn.innerText='অ্যাডমিন লগইন';if(adminLoginBox)adminLoginBox.style.display='block';}
+}
+function verifyAdminLogin(){
+    document.getElementById('admin-login-id').value.trim();
+    const passVal=document.getElementById('admin-login-pass').value.trim();
+    if(passVal===ADMIN_PASSWORD){sessionStorage.setItem('mosque_user_role','admin');userRole='admin';alert('সফলভাবে লগইন হয়েছে! আপনি এখন এডিট মোডে আছেন।');document.getElementById('admin-login-id').value='';document.getElementById('admin-login-pass').value='';applyUserRoleUI();refreshAllViews();}
+    else alert('ভুল পাসওয়ার্ড! সঠিক পাসওয়ার্ড দিয়ে প্রবেশ করুন।');
+}
+function handleAuthAction(){
+    if(userRole==='admin'){if(confirm('আপনি কি অ্যাডমিন মোড থেকে বের হয়ে ভিউয়ার মোডে যেতে চান?')){sessionStorage.setItem('mosque_user_role','viewer');userRole='viewer';applyUserRoleUI();refreshAllViews();}}
+    else{const pass=prompt('অ্যাডমিন পাসওয়ার্ড প্রবেশ করান:');if(pass===ADMIN_PASSWORD){sessionStorage.setItem('mosque_user_role','admin');userRole='admin';alert('স্বাগতম! আপনি এখন অ্যাডমিন মোডে আছেন।');applyUserRoleUI();refreshAllViews();}else if(pass!==null)alert('ভুল পাসওয়ার্ড! সঠিক পাসওয়ার্ড দিয়ে প্রবেশ করুন।');}
+}
+
+['yanat-payment-date','imam-join-date','imam-payment-date','acc-date','filter-start-date','filter-end-date'].forEach(id=>document.getElementById(id).valueAsDate=new Date());
+
+function populateYears(){
+    const cy=new Date().getFullYear(),s1=document.getElementById('yanat-year-select'),s2=document.getElementById('imam-year-select');
+    s1.innerHTML='';s2.innerHTML='';
+    for(let y=cy-5;y<=cy+5;y++){const sel=y===cy?' selected':'';s1.innerHTML+=`<option value="${y}"${sel}>${y}</option>`;s2.innerHTML+=`<option value="${y}"${sel}>${y}</option>`;}
+}
+function showSection(sectionId,element){
+    document.querySelectorAll('.page-section').forEach(s=>s.classList.remove('active'));
+    document.querySelectorAll('.sidebar-menu li').forEach(l=>l.classList.remove('active'));
+    document.getElementById(sectionId).classList.add('active');element.classList.add('active');
+    if(window.innerWidth<=768)element.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});
+}
+function syncDataToCloud(actionType,dataObj){
+    if(WEB_APP_URL&&WEB_APP_URL!=="YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE"){
+        fetch(WEB_APP_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:actionType,data:dataObj})}).catch(e=>console.log('Cloud Sync Error:',e));
+    }
+}
+
+function generateMemberID(){const nextId=members.length>0?parseInt(members[members.length-1].id,10)+1:1;document.getElementById('m-id').value=`ক্র. নং: ${formatSerialID(nextId)}`;return nextId;}
+document.getElementById('member-info-form').addEventListener('submit',function(e){
+    e.preventDefault();const editIndex=parseInt(document.getElementById('m-edit-index').value);
+    if(editIndex===-1){const nextNum=members.length>0?parseInt(members[members.length-1].id,10)+1:1;const newMember={id:formatSerialID(nextNum),name:document.getElementById('m-name').value,father:document.getElementById('m-father').value,mobile:document.getElementById('m-mobile').value,rate:parseFloat(document.getElementById('m-rate').value)||0};members.push(newMember);syncDataToCloud('add_member',newMember);}
+    else{Object.assign(members[editIndex],{name:document.getElementById('m-name').value,father:document.getElementById('m-father').value,mobile:document.getElementById('m-mobile').value,rate:parseFloat(document.getElementById('m-rate').value)||0});syncDataToCloud('update_member',members[editIndex]);document.getElementById('m-edit-index').value="-1";document.getElementById('m-form-title').innerText="নতুন সদস্য যোগ করুন";document.getElementById('m-submit-btn').innerText="সেভ করুন";}
+    localStorage.setItem('mosque_members',JSON.stringify(members));this.reset();generateMemberID();renderMembers();
+});
+function renderMembers(){
+    document.getElementById('member-info-list').innerHTML=members.map((m,i)=>`<tr><td><b>${formatSerialID(m.id)}</b></td><td>${m.name}</td><td>${m.father}</td><td>${m.mobile||'-'}</td><td class="income-text">৳ ${m.rate}</td>${userRole==='admin'?`<td><button class="btn-edit" onclick="editMember(${i})">এডিট</button><button class="btn-delete" onclick="deleteMember(${i})">মুছুন</button></td>`:''}</tr>`).join('');
+}
+function editMember(i){const m=members[i];document.getElementById('m-edit-index').value=i;document.getElementById('m-id').value=`ক্র. নং: ${formatSerialID(m.id)}`;document.getElementById('m-name').value=m.name;document.getElementById('m-father').value=m.father;document.getElementById('m-mobile').value=m.mobile||'';document.getElementById('m-rate').value=m.rate;document.getElementById('m-form-title').innerText="সদস্যের তথ্য পরিবর্তন / এডিট করুন";document.getElementById('m-submit-btn').innerText="আপডেট করুন";window.scrollTo({top:0,behavior:'smooth'});}
+function deleteMember(i){if(confirm('আপনি কি এই সদস্যকে মুছে ফেলতে চান?')){const d=members.splice(i,1)[0];localStorage.setItem('mosque_members',JSON.stringify(members));syncDataToCloud('delete_member',d);renderMembers();generateMemberID();}}
+
+function filterList(list,q){return list.filter(x=>{const sid=formatSerialID(x.id);return sid.startsWith(q)||x.id.toString().startsWith(q)||x.name.toLowerCase().startsWith(q)||x.name.toLowerCase().includes(q);});}
+function searchMemberDynamic(){
+    const q=document.getElementById('search-member-input').value.toLowerCase().trim(),box=document.getElementById('search-results-list');
+    if(!q){box.style.display='none';return;}
+    const m=filterList(members,q);
+    box.innerHTML=m.length?m.map(x=>`<div class="search-item" onclick='selectMemberForAcc(${JSON.stringify(x).replace(/'/g,"&#39;")})'><b>${formatSerialID(x.id)}</b> - ${x.name} (পিতা: ${x.father})</div>`).join(''):'<div class="search-item">কোনো সদস্য পাওয়া যায়নি</div>';
+    box.style.display='block';
+}
+function selectMemberForAcc(member){
+    activeSelectedMember=member;document.getElementById('search-results-list').style.display='none';document.getElementById('search-member-input').value=`${formatSerialID(member.id)} - ${member.name}`;
+    document.getElementById('box-m-id').value=formatSerialID(member.id);document.getElementById('box-m-name').value=member.name;document.getElementById('box-m-father').value=member.father;document.getElementById('box-m-mobile').value=member.mobile||'-';document.getElementById('box-m-rate').value=member.rate;
+    document.getElementById('selected-member-card').style.display='block';document.getElementById('months-selection-wrapper').style.display='block';
+    document.getElementById('yanat-acc-edit-index').value="-1";document.getElementById('btn-save-yanat-acc').innerText="হিসাব সেভ করুন";document.getElementById('yanat-payment-date').valueAsDate=new Date();
+    updateMemberMonthCheckboxes();
+}
+function getPaidMonths(records,id,year,excludeIdx=-1){
+    let paid=[];
+    records.forEach((r,idx)=>{if(idx===excludeIdx)return;const ry=r.year||(r.date?r.date.substring(0,4):'');if(formatSerialID(r.id)===formatSerialID(id)&&ry.toString()===year.toString()&&r.months)paid=paid.concat(r.months.split(', '));});
+    return paid;
+}
+function applyPaidMonthsToGrid(selector,paidMonths,calcFn){
+    document.querySelectorAll(selector).forEach(lbl=>{
+        const cb=lbl.querySelector('input[type=checkbox]'),span=lbl.querySelector('.m-text'),val=cb.value;
+        if(paidMonths.includes(val)){cb.checked=false;cb.disabled=true;lbl.classList.add('disabled-month');span.innerText=`${val} (পরিশোধিত)`;}
+        else{cb.disabled=false;lbl.classList.remove('disabled-month');span.innerText=val;}
+    });
+    calcFn();
+}
+function updateMemberMonthCheckboxes(){if(!activeSelectedMember)return;applyPaidMonthsToGrid('#member-acc-section .month-item',getPaidMonths(memberAccounts,activeSelectedMember.id,document.getElementById('yanat-year-select').value,parseInt(document.getElementById('yanat-acc-edit-index').value)),calculateTotalPay);}
+function calculateTotalPay(){if(!activeSelectedMember)return;document.getElementById('calculated-total-amount').innerText=document.querySelectorAll('#member-acc-section .month-checkbox-grid input[type=checkbox]:checked:not(:disabled)').length*activeSelectedMember.rate;}
+function handleMonthEnterKey(e){if(e.key==="Enter"){e.preventDefault();if(userRole==='admin')saveMemberPayment();}}
+function saveMemberPayment(){
+    if(userRole!=='admin'||!activeSelectedMember)return;
+    const selectedYear=document.getElementById('yanat-year-select').value,pDate=document.getElementById('yanat-payment-date').value;
+    if(!pDate){alert('অনুগ্রহ করে একটি সঠিক তারিখ নির্বাচন করুন!');return;}
+    const editIdx=parseInt(document.getElementById('yanat-acc-edit-index').value),paidMonths=getPaidMonths(memberAccounts,activeSelectedMember.id,selectedYear,editIdx),selectedMonths=[];
+    for(const cb of document.querySelectorAll('#member-acc-section .month-checkbox-grid input[type=checkbox]:checked')){
+        if(paidMonths.includes(cb.value)){alert(`⚠️ সতর্কবার্তা: ${activeSelectedMember.name}-এর ${selectedYear} সালের ${cb.value} মাসের টাকা ইতিমধ্যে গ্রহণ করা হয়েছে!`);return;}
+        selectedMonths.push(cb.value);
+    }
+    if(!selectedMonths.length){alert('অনুগ্রহ করে অন্তত একটি অপুরিশোধিত মাস বা ঈদ নির্বাচন করুন!');return;}
+    const totalPay=selectedMonths.length*activeSelectedMember.rate;
+    if(editIdx===-1){
+        const paymentRecord={date:pDate,year:selectedYear,id:formatSerialID(activeSelectedMember.id),name:activeSelectedMember.name,months:selectedMonths.join(', '),totalAmount:totalPay};
+        memberAccounts.push(paymentRecord);syncDataToCloud('add_member_acc',paymentRecord);alert('হিসাব সফলভাবে সেভ করা হয়েছে!');
+        if(activeSelectedMember.mobile&&activeSelectedMember.mobile!=='-'&&confirm(`আপনি কি ${activeSelectedMember.name}-কে পরিশোধিত টাকার মেসেজ পাঠাতে চান?`)){openMsgModal(activeSelectedMember.name,activeSelectedMember.mobile,`${selectedYear} সালের ${selectedMonths.join(', ')}`,totalPay,pDate);}
+    }else{
+        Object.assign(memberAccounts[editIdx],{date:pDate,year:selectedYear,months:selectedMonths.join(', '),totalAmount:totalPay});
+        syncDataToCloud('update_member_acc',memberAccounts[editIdx]);alert('হিসাব সফলভাবে আপডেট করা হয়েছে!');
+    }
+    localStorage.setItem('mosque_member_acc',JSON.stringify(memberAccounts));
+    document.getElementById('search-member-input').value='';document.getElementById('selected-member-card').style.display='none';document.getElementById('months-selection-wrapper').style.display='none';document.getElementById('yanat-acc-edit-index').value="-1";activeSelectedMember=null;
+    renderMemberAccHistory();updateApp();
+}
+function renderMemberAccHistory(){
+    document.getElementById('member-acc-list').innerHTML=memberAccounts.map((r,i)=>{
+        const ry=r.year||(r.date?r.date.substring(0,4):'-');
+        const act=userRole==='admin'?`<td><button class="btn-edit" onclick="editMemberAcc(${i})">এডিট</button><button class="btn-msg" onclick="sendSmsFromHistory(${i})">মেসেজ</button><button class="btn-delete" onclick="deleteMemberAcc(${i})">মুছুন</button></td>`:`<td><button class="btn-msg" onclick="sendSmsFromHistory(${i})">মেসেজ</button></td>`;
+        return `<tr><td>${r.date||'-'}</td><td><b>${ry}</b></td><td><b>${formatSerialID(r.id)}</b></td><td>${r.name}</td><td>${r.months}</td><td class="income-text">৳ ${r.totalAmount}</td>${act}</tr>`;
+    }).join('');
+}
+function editMemberAcc(index){
+    if(userRole!=='admin')return;
+    const record=memberAccounts[index],member=members.find(m=>formatSerialID(m.id)===formatSerialID(record.id));
+    if(!member){alert('সদস্যের মূল তথ্য পাওয়া যায়নি!');return;}
+    selectMemberForAcc(member);document.getElementById('yanat-acc-edit-index').value=index;document.getElementById('yanat-payment-date').value=record.date;
+    document.getElementById('yanat-year-select').value=record.year||(record.date?record.date.substring(0,4):new Date().getFullYear());
+    updateMemberMonthCheckboxes();document.getElementById('btn-save-yanat-acc').innerText="হিসাব আপডেট করুন";
+    const savedMonths=record.months.split(', ');
+    document.querySelectorAll('#member-acc-section .month-checkbox-grid input[type=checkbox]').forEach(cb=>{if(savedMonths.includes(cb.value)){cb.disabled=false;cb.checked=true;}});
+    calculateTotalPay();window.scrollTo({top:100,behavior:'smooth'});
+}
+function sendSmsFromHistory(index){
+    const r=memberAccounts[index],m=members.find(x=>formatSerialID(x.id)===formatSerialID(r.id));
+    if(!m||!m.mobile||m.mobile==='-'||!m.mobile.trim()){alert('এই সদস্যের কোনো বৈধ মোবাইল নম্বর যুক্ত করা নেই!');return;}
+    openMsgModal(r.name,m.mobile,`${r.year||(r.date?r.date.substring(0,4):'')} সালের ${r.months}`,r.totalAmount,r.date);
+}
+function openMsgModal(name,mobile,months,total,date){currentSmsData={name,mobile,months,total,date};document.getElementById('messageModal').style.display='flex';}
+function closeMsgModal(){document.getElementById('messageModal').style.display='none';currentSmsData=null;}
+function formatPhoneNumber(mobile){let c=mobile.replace(/\D/g,'');return c.startsWith('0')?'88'+c:c;}
+function sendViaWhatsApp(){
+    if(!currentSmsData)return;const{name,mobile,months,total,date}=currentSmsData;
+    const txt=`শ্রদ্ধেয় ${name}, আপনার ${months} বাবদ মোট প্রদেয় ইয়ানত ৳${total} সফলভাবে জমা হয়েছে (তারিখ: ${date})। ধন্যবাদ, মসজিদ ও সমাজ কমিটি।`;
+    window.open(`https://api.whatsapp.com/send?phone=${formatPhoneNumber(mobile)}&text=${encodeURIComponent(txt)}`,'_blank');closeMsgModal();
+}
+function sendViaImo(){
+    if(!currentSmsData)return;const{name,mobile,months,total,date}=currentSmsData;
+    const txt=`শ্রদ্ধেয় ${name}, আপনার ${months} বাবদ মোট প্রদেয় ইয়ানত ৳${total} সফলভাবে জমা হয়েছে (তারিখ: ${date})। ধন্যবাদ, মসজিদ ও সমাজ কমিটি।`;
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(()=>{alert(`মেসেজ কন্টেন্টটি ক্লিপবোর্ডে কপি করা হয়েছে!\nনম্বর: ${mobile}\n\nএখন imo অ্যাপ খুললে মেসেজ পেস্ট করে পাঠাতে পারবেন।`);window.location.href="imo://";}).catch(()=>alert(`নম্বর: ${mobile}\n\nমেসেজ:\n${txt}`));}
+    else alert(`নম্বর: ${mobile}\n\nমেসেজ:\n${txt}`);
+    closeMsgModal();
+}
+function deleteMemberAcc(i){if(userRole!=='admin')return;if(confirm('আপনি কি এই জমার হিসাবটি মুছে ফেলতে চান?')){const d=memberAccounts.splice(i,1)[0];localStorage.setItem('mosque_member_acc',JSON.stringify(memberAccounts));syncDataToCloud('delete_member_acc',d);renderMemberAccHistory();updateApp();}}
+
+function generateImamID(){const nextId=imams.length>0?parseInt(imams[imams.length-1].id,10)+1:1;document.getElementById('imam-id').value=`ক্র. নং: ${formatSerialID(nextId)}`;return nextId;}
+document.getElementById('imam-info-form').addEventListener('submit',function(e){
+    e.preventDefault();if(userRole!=='admin')return;
+    const editIndex=parseInt(document.getElementById('imam-edit-index').value),imgInput=document.getElementById('imam-nid-img');
+    const processForm=imgBase64=>{
+        if(editIndex===-1){const nextNum=imams.length>0?parseInt(imams[imams.length-1].id,10)+1:1;const newImam={id:formatSerialID(nextNum),name:document.getElementById('imam-name').value,father:document.getElementById('imam-father').value,address:document.getElementById('imam-address').value,nid:document.getElementById('imam-nid').value,nidImg:imgBase64||'',date:document.getElementById('imam-join-date').value,rate:parseFloat(document.getElementById('imam-rate').value)||0};imams.push(newImam);syncDataToCloud('add_imam',newImam);}
+        else{Object.assign(imams[editIndex],{name:document.getElementById('imam-name').value,father:document.getElementById('imam-father').value,address:document.getElementById('imam-address').value,nid:document.getElementById('imam-nid').value,date:document.getElementById('imam-join-date').value,rate:parseFloat(document.getElementById('imam-rate').value)||0});if(imgBase64)imams[editIndex].nidImg=imgBase64;syncDataToCloud('update_imam',imams[editIndex]);document.getElementById('imam-edit-index').value="-1";document.getElementById('imam-form-title').innerText="ইমাম সাহেবের তথ্য যোগ করুন";document.getElementById('imam-submit-btn').innerText="সেভ করুন";}
+        localStorage.setItem('mosque_imams',JSON.stringify(imams));this.reset();document.getElementById('imam-join-date').valueAsDate=new Date();generateImamID();renderImams();
+    };
+    if(imgInput.files&&imgInput.files[0]){const r=new FileReader();r.onload=evt=>processForm(evt.target.result);r.readAsDataURL(imgInput.files[0]);}
+    else processForm(editIndex!==-1?imams[editIndex].nidImg:'');
+});
+function renderImams(){
+    document.getElementById('imam-info-list').innerHTML=imams.map((im,i)=>`<tr><td><b>${formatSerialID(im.id)}</b></td><td>${im.name}</td><td>${im.father}</td><td>${im.address}</td><td>${im.nid}</td><td>${im.nidImg?`<img src="${im.nidImg}" class="nid-img-preview">`:'নাই'}</td><td>${im.date}</td><td class="income-text">৳ ${im.rate}</td>${userRole==='admin'?`<td><button class="btn-edit" onclick="editImam(${i})">এডিট</button><button class="btn-delete" onclick="deleteImam(${i})">মুছুন</button></td>`:''}</tr>`).join('');
+}
+function editImam(i){const im=imams[i];document.getElementById('imam-edit-index').value=i;document.getElementById('imam-id').value=`ক্র. নং: ${formatSerialID(im.id)}`;document.getElementById('imam-name').value=im.name;document.getElementById('imam-father').value=im.father;document.getElementById('imam-address').value=im.address;document.getElementById('imam-nid').value=im.nid;document.getElementById('imam-join-date').value=im.date;document.getElementById('imam-rate').value=im.rate;document.getElementById('imam-form-title').innerText="ইমাম সাহেবের তথ্য সংশোধন করুন";document.getElementById('imam-submit-btn').innerText="আপডেট করুন";window.scrollTo({top:0,behavior:'smooth'});}
+function deleteImam(i){if(userRole!=='admin')return;if(confirm('আপনি কি এই ইমাম সাহেবের তথ্য মুছে ফেলতে চান?')){const d=imams.splice(i,1)[0];localStorage.setItem('mosque_imams',JSON.stringify(imams));syncDataToCloud('delete_imam',d);renderImams();generateImamID();}}
+function searchImamDynamic(){
+    const q=document.getElementById('search-imam-input').value.toLowerCase().trim(),box=document.getElementById('search-imam-results-list');
+    if(!q){box.style.display='none';return;}
+    const m=filterList(imams,q);
+    box.innerHTML=m.length?m.map(x=>`<div class="search-item" onclick='selectImamForAcc(${JSON.stringify(x).replace(/'/g,"&#39;")})'><b>${formatSerialID(x.id)}</b> - ${x.name} (পিতা: ${x.father})</div>`).join(''):'<div class="search-item">কোনো তথ্য পাওয়া যায়নি</div>';
+    box.style.display='block';
+}
+function selectImamForAcc(imam){
+    activeSelectedImam=imam;document.getElementById('search-imam-results-list').style.display='none';document.getElementById('search-imam-input').value=`${formatSerialID(imam.id)} - ${imam.name}`;
+    document.getElementById('box-i-id').value=formatSerialID(imam.id);document.getElementById('box-i-name').value=imam.name;document.getElementById('box-i-father').value=imam.father;document.getElementById('box-i-rate').value=imam.rate;
+    document.getElementById('selected-imam-card').style.display='block';document.getElementById('imam-months-selection-wrapper').style.display='block';document.getElementById('imam-payment-date').valueAsDate=new Date();
+    updateImamMonthCheckboxes();
+}
+function updateImamMonthCheckboxes(){if(!activeSelectedImam)return;applyPaidMonthsToGrid('#imam-section .month-item',getPaidMonths(imamAccounts,activeSelectedImam.id,document.getElementById('imam-year-select').value),calculateImamTotalPay);}
+function calculateImamTotalPay(){if(!activeSelectedImam)return;document.getElementById('imam-calculated-total-amount').innerText=document.querySelectorAll('#imam-section .month-checkbox-grid input[type=checkbox]:checked:not(:disabled)').length*activeSelectedImam.rate;}
+function saveImamPayment(){
+    if(userRole!=='admin'||!activeSelectedImam)return;
+    const selectedYear=document.getElementById('imam-year-select').value,pDate=document.getElementById('imam-payment-date').value;
+    if(!pDate){alert('অনুগ্রহ করে একটি সঠিক তারিখ নির্বাচন করুন!');return;}
+    const paidMonths=getPaidMonths(imamAccounts,activeSelectedImam.id,selectedYear),selectedMonths=[];
+    for(const cb of document.querySelectorAll('#imam-section .month-checkbox-grid input[type=checkbox]:checked')){
+        if(paidMonths.includes(cb.value)){alert(`⚠️ সতর্কবার্তা: ${activeSelectedImam.name}-এর ${selectedYear} সালের ${cb.value} মাসের বেতন ইতিমধ্যে পরিশোধ করা হয়েছে!`);return;}
+        selectedMonths.push(cb.value);
+    }
+    if(!selectedMonths.length){alert('অনুগ্রহ করে অন্তত একটি অপুরিশোধিত মাস বা ঈদ নির্বাচন করুন!');return;}
+    const paymentRecord={date:pDate,year:selectedYear,id:formatSerialID(activeSelectedImam.id),name:activeSelectedImam.name,months:selectedMonths.join(', '),totalAmount:selectedMonths.length*activeSelectedImam.rate};
+    imamAccounts.push(paymentRecord);localStorage.setItem('mosque_imam_acc',JSON.stringify(imamAccounts));syncDataToCloud('add_imam_acc',paymentRecord);
+    alert('ইমাম সাহেবের বেতন হিসাব সফলভাবে সেভ করা হয়েছে!');
+    document.getElementById('search-imam-input').value='';document.getElementById('selected-imam-card').style.display='none';document.getElementById('imam-months-selection-wrapper').style.display='none';activeSelectedImam=null;
+    renderImamAccHistory();updateApp();
+}
+function renderImamAccHistory(){
+    const s=document.getElementById('filter-start-date').value,e=document.getElementById('filter-end-date').value;
+    let rows=imamAccounts;
+    if(s&&e)rows=imamAccounts.filter(r=>r.date>=s&&r.date<=e);else if(s)rows=imamAccounts.filter(r=>r.date>=s);else if(e)rows=imamAccounts.filter(r=>r.date<=e);
+    document.getElementById('imam-acc-list').innerHTML=rows.map((r,i)=>`<tr><td>${r.date||'-'}</td><td><b>${r.year||(r.date?r.date.substring(0,4):'-')}</b></td><td><b>${formatSerialID(r.id)}</b></td><td>${r.name}</td><td>${r.months}</td><td class="expense-text">৳ ${r.totalAmount}</td>${userRole==='admin'?`<td><button class="btn-delete" onclick="deleteImamAcc(${i})">মুছুন</button></td>`:''}</tr>`).join('');
+}
+function resetImamFilter(){document.getElementById('filter-start-date').valueAsDate=new Date();document.getElementById('filter-end-date').valueAsDate=new Date();renderImamAccHistory();}
+function deleteImamAcc(i){if(userRole!=='admin')return;if(confirm('আপনি কি এই বেতন হিসাবটি মুছে ফেলতে চান?')){const d=imamAccounts.splice(i,1)[0];localStorage.setItem('mosque_imam_acc',JSON.stringify(imamAccounts));syncDataToCloud('delete_imam_acc',d);renderImamAccHistory();updateApp();}}
+
+function switchAccType(type){
+    document.getElementById('acc-type').value=type;
+    const btnInc=document.getElementById('btn-toggle-inc'),btnExp=document.getElementById('btn-toggle-exp'),personInput=document.getElementById('acc-person'),descInput=document.getElementById('acc-description');
+    if(type==='income'){btnInc.className='acc-toggle-btn active-inc';btnExp.className='acc-toggle-btn';personInput.placeholder='দাতার নাম';descInput.placeholder='আয়ের খাত বা বিবরণ (যেমন: জুম্মার দান/ অন্যান্য দান ইত্যাদি)';}
+    else{btnInc.className='acc-toggle-btn';btnExp.className='acc-toggle-btn active-exp';personInput.placeholder='গ্রহীতার নাম / মিস্ত্রী / দোকান';descInput.placeholder='ব্যয়ের খাত বা বিবরণ (যেমন: বিদ্যুৎ বিল/ অন্যান্য খরচ ইত্যাদি)';}
+}
+function filterAccountList(type){
+    activeAccountFilter=activeAccountFilter===type?'all':type;switchAccType(type);
+    document.querySelectorAll('.account-filter-card').forEach(card=>{const sel=card.classList.contains(type==='income'?'income-card':'expense-card')&&activeAccountFilter===type;card.classList.toggle('selected-filter',sel);card.setAttribute('aria-pressed',sel);});
+    updateApp();
+}
+function handleAccountCardKey(e,type){if(e.key==='Enter'||e.key===' '){e.preventDefault();filterAccountList(type);}}
+document.getElementById('acc-form').addEventListener('submit',function(e){
+    e.preventDefault();if(userRole!=='admin')return;
+    const newTransaction={date:document.getElementById('acc-date').value,type:document.getElementById('acc-type').value,person:document.getElementById('acc-person').value||'-',address:document.getElementById('acc-address').value||'-',description:document.getElementById('acc-description').value,amount:parseFloat(document.getElementById('acc-amount').value)||0};
+    transactions.push(newTransaction);syncDataToCloud('add_transaction',newTransaction);
+    ['acc-person','acc-address','acc-description','acc-amount'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('acc-date').valueAsDate=new Date();updateApp();
+});
+function updateApp(){
+    let totalIncome=0,totalExpense=0,html='';
+    const actCell=`<td><small style="color:var(--text-muted);">${userRole==='admin'?'সদস্য ইয়ানত হতে':'সদস্য ইয়ানত হতে'}</small></td>`;
+    const imamActCell=`<td><small style="color:var(--text-muted);">${userRole==='admin'?'ইমাম ইয়ানত হতে':'ইমাম ইয়ানত হতে'}</small></td>`;
+    memberAccounts.forEach(mAcc=>{
+        totalIncome+=parseFloat(mAcc.totalAmount)||0;
+        if(activeAccountFilter!=='all'&&activeAccountFilter!=='income')return;
+        html+=`<tr style="background-color:rgba(16,185,129,0.08);"><td>${mAcc.date}</td><td class="income-text">আয় (ইয়ানত)</td><td>${mAcc.name} (ক্র: ${formatSerialID(mAcc.id)})</td><td>-</td><td>ইয়ানত পরিশোধ (${mAcc.year||(mAcc.date?mAcc.date.substring(0,4):'')}): ${mAcc.months}</td><td class="income-text">৳ ${mAcc.totalAmount}</td>${actCell}</tr>`;
+    });
+    imamAccounts.forEach(iAcc=>{
+        totalExpense+=parseFloat(iAcc.totalAmount)||0;
+        if(activeAccountFilter!=='all'&&activeAccountFilter!=='expense')return;
+        html+=`<tr style="background-color:rgba(244,63,94,0.08);"><td>${iAcc.date}</td><td class="expense-text">ব্যয় (বেতন)</td><td>${iAcc.name} (ইমাম)</td><td>-</td><td>ইমামের বেতন প্রদান (${iAcc.year||(iAcc.date?iAcc.date.substring(0,4):'')}): ${iAcc.months}</td><td class="expense-text">৳ ${iAcc.totalAmount}</td>${imamActCell}</tr>`;
+    });
+    transactions.forEach((item,i)=>{
+        if(item.type==='income')totalIncome+=parseFloat(item.amount)||0;else totalExpense+=parseFloat(item.amount)||0;
+        if(activeAccountFilter!=='all'&&item.type!==activeAccountFilter)return;
+        const cls=item.type==='income'?'income-text':'expense-text';
+        html+=`<tr><td>${item.date}</td><td class="${cls}">${item.type==='income'?'আয়':'ব্যয়'}</td><td>${item.person}</td><td>${item.address}</td><td>${item.description}</td><td class="${cls}">৳ ${item.amount}</td>${userRole==='admin'?`<td><button class="btn-delete" onclick="deleteTransaction(${i})">মুছুন</button></td>`:''}</tr>`;
+    });
+    document.getElementById('transaction-list').innerHTML=html;
+    document.getElementById('total-income').innerText=`৳ ${totalIncome}`;
+    document.getElementById('total-expense').innerText=`৳ ${totalExpense}`;
+    document.getElementById('net-balance').innerText=`৳ ${totalIncome-totalExpense}`;
+    localStorage.setItem('mosque_accounts',JSON.stringify(transactions));
+}
+function deleteTransaction(i){if(userRole!=='admin')return;if(confirm('আপনি কি এই হিসাবটি মুছে ফেলতে চান?')){const d=transactions.splice(i,1)[0];syncDataToCloud('delete_transaction',d);updateApp();}}
+
+let currentCalcVal='0',calcExpressionStr='',isNewCalcInput=true;
+function calcUpdateDisplay(){document.getElementById('calc-display-val').innerText=currentCalcVal;document.getElementById('calc-expression').innerText=calcExpressionStr;}
+function calcInputNum(num){
+    if(isNewCalcInput){currentCalcVal=(num==='.'?'0.':num==='00'?'0':num);isNewCalcInput=false;}
+    else{if(num==='.'&&currentCalcVal.includes('.'))return;currentCalcVal=(currentCalcVal==='0'&&num!=='.')?(num==='00'?'0':num):currentCalcVal+num;}
+    calcUpdateDisplay();
+}
+function calcInputOp(op){
+    if(!isNewCalcInput||currentCalcVal!=='0'){calcExpressionStr+=` ${currentCalcVal} ${op}`;isNewCalcInput=true;calcUpdateDisplay();}
+    else if(calcExpressionStr!==''){calcExpressionStr=calcExpressionStr.slice(0,-1)+op;calcUpdateDisplay();}
+}
+function calcClearAll(){currentCalcVal='0';calcExpressionStr='';isNewCalcInput=true;calcUpdateDisplay();}
+function calcBackSpace(){if(isNewCalcInput)return;if(currentCalcVal.length>1)currentCalcVal=currentCalcVal.slice(0,-1);else{currentCalcVal='0';isNewCalcInput=true;}calcUpdateDisplay();}
+function calcEvaluate(){
+    if(calcExpressionStr===''&&isNewCalcInput)return;
+    const fullExprStr=calcExpressionStr+' '+currentCalcVal,evalExpr=fullExprStr.replace(/×/g,'*').replace(/÷/g,'/').replace(/%/g,'/100');
+    try{let res=Function('"use strict";return ('+evalExpr+')')();if(res===undefined||isNaN(res))return;res=Math.round(res*100000)/100000;calcLogs.unshift({expr:fullExprStr,res});if(calcLogs.length>30)calcLogs.pop();localStorage.setItem('mosque_calc_logs',JSON.stringify(calcLogs));currentCalcVal=res.toString();calcExpressionStr='';isNewCalcInput=true;calcUpdateDisplay();renderCalcHistory();}
+    catch{currentCalcVal='Error';isNewCalcInput=true;calcUpdateDisplay();}
+}
+function renderCalcHistory(){
+    const c=document.getElementById('calc-history-list');
+    if(!calcLogs.length){c.innerHTML='<div style="color:var(--text-muted);text-align:center;padding:20px;">কোনো হিসাবের ইতিহাস নেই</div>';return;}
+    c.innerHTML=calcLogs.map((l,i)=>`<div class="calc-history-item"><div><div class="expr">${l.expr} =</div><div class="res">৳ ${l.res}</div></div>${userRole==='admin'?`<button class="btn-delete" style="padding:4px 8px;font-size:11px;" onclick="deleteCalcLog(${i})">✕</button>`:''}</div>`).join('');
+}
+function deleteCalcLog(i){if(userRole!=='admin')return;calcLogs.splice(i,1);localStorage.setItem('mosque_calc_logs',JSON.stringify(calcLogs));renderCalcHistory();}
+function clearCalcHistory(){if(userRole!=='admin'||!calcLogs.length)return;if(confirm('আপনি কি হিসাবের সমস্ত ইতিহাস মুছে ফেলতে চান?')){calcLogs=[];localStorage.removeItem('mosque_calc_logs');renderCalcHistory();}}
+
+document.addEventListener('keydown',event=>{
+    if(event.key==="Enter"){
+        const mw=document.getElementById('months-selection-wrapper');
+        if(mw&&mw.style.display!=='none'&&document.activeElement.id!=='search-member-input'){event.preventDefault();if(userRole==='admin')saveMemberPayment();}
+    }
+});
+
+applyUserRoleUI();populateYears();generateMemberID();generateImamID();refreshAllViews();renderCalcHistory();
+</script>
+</body>
+</html>

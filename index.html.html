@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>সফটওয়্যার ড্যাশবোর্ড</title>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Hind Siliguri', sans-serif;
+        }
+        body {
+            background: #f0f4f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 750px;
+            width: 100%;
+            text-align: center;
+        }
+        h1 {
+            color: #1e293b;
+            margin-bottom: 30px;
+            font-size: 26px;
+        }
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+        }
+        .card {
+            display: block;
+            text-decoration: none;
+            padding: 35px 25px;
+            border-radius: 16px;
+            color: #ffffff;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.12);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+        .card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 15px 25px rgba(0, 0, 0, 0.2);
+        }
+        .card-1 {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        }
+        .card-2 {
+            background: linear-gradient(135deg, #059669, #047857);
+        }
+        .card h2 {
+            font-size: 22px;
+            margin-bottom: 10px;
+        }
+        .card p {
+            font-size: 15px;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>আপনার সফটওয়্যার নির্বাচন করুন</h1>
+        
+        <div class="card-grid">
+            <!-- প্রথম বক্স -->
+            <a href="software1.html" class="card card-1">
+                <h2>সমাজ বেতন</h2>
+                <p>প্রবেশ করতে এখানে ক্লিক করুন</p>
+            </a>
+
+            <!-- দ্বিতীয় বক্স -->
+            <a href="software2.html" class="card card-2">
+                <h2>সংগঠন সদস্য ইয়ানত</h2>
+                <p>প্রবেশ করতে এখানে ক্লিক করুন</p>
+            </a>
+        </div>
+    </div>
+
+</body>
+</html>
