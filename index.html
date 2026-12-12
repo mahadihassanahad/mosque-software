@@ -20,6 +20,32 @@
             min-height: 100vh;
             padding: 20px;
         }
+        .top-refresh-bar {
+            position: fixed;
+            top: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 9999;
+        }
+        .top-refresh-btn {
+            background: linear-gradient(135deg, #0f172a, #334155);
+            color: #ffffff;
+            border: 1px solid #cbd5e1;
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .top-refresh-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.22);
+        }
         .container {
             max-width: 750px;
             width: 100%;
@@ -66,18 +92,20 @@
 </head>
 <body>
 
+    <div class="top-refresh-bar">
+        <button type="button" class="top-refresh-btn" onclick="window.location.href='./index.html?v=' + new Date().getTime();">🔄 রিফ্রেশ / মূল ড্যাশবোর্ড</button>
+    </div>
+
     <div class="container">
         <h1>আপনার সফটওয়্যার নির্বাচন করুন</h1>
         
         <div class="card-grid">
-            <!-- প্রথম বক্স -->
-            <a href="software1.html" class="card card-1">
+            <a href="./software1.html" class="card card-1">
                 <h2>সমাজ বেতন</h2>
                 <p>প্রবেশ করতে এখানে ক্লিক করুন</p>
             </a>
 
-            <!-- দ্বিতীয় বক্স -->
-            <a href="software2.html" class="card card-2">
+            <a href="./software2.html" class="card card-2">
                 <h2>সংগঠন সদস্য ইয়ানত</h2>
                 <p>প্রবেশ করতে এখানে ক্লিক করুন</p>
             </a>
