@@ -138,14 +138,17 @@ small{font-size:11px;line-height:1.35;overflow-wrap:break-word}
 .calc-history-item{background:rgba(15,23,42,0.6);border:1px solid var(--border-color);border-radius:12px;padding:10px 12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .calc-history-item .expr{color:var(--text-muted);font-size:12px;overflow-wrap:break-word}
 .calc-history-item .res{color:var(--accent-cyan);font-size:16px;font-weight:700;overflow-wrap:break-word}
+.top-refresh-box{display:flex;justify-content:center;margin-bottom:10px}
+.top-refresh-btn{background:linear-gradient(135deg,#0284c7 0%,#0d9488 100%);color:#fff;border:1px solid rgba(56,189,248,0.4);padding:5px 14px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(2,132,199,0.3);display:inline-flex;align-items:center;gap:6px}
+.top-refresh-btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(2,132,199,0.45)}
 </style>
 </head>
 <body>
 <div class="sidebar">
     <h2>মেনু তালিকা</h2>
     <ul class="sidebar-menu">
-        <li class="active" onclick="showSection('member-info-section',this)">১. ইয়ানত সদস্যদের তথ্য</li>
-        <li onclick="showSection('member-acc-section',this)">২. ইয়ানত সদস্যদের হিসাব</li>
+        <li class="active" onclick="showSection('member-info-section',this)">১. বেতন দাতাদের তথ্য এন্ট্রি</li>
+        <li onclick="showSection('member-acc-section',this)">২. বেতন দাতাদের হিসাব</li>
         <li onclick="showSection('imam-section',this)">৩. ইমাম সাহেবের তথ্য ও ইয়ানত</li>
         <li onclick="showSection('accounts-section',this)">৪. মসজিদের আয় ও ব্যয়</li>
         <li onclick="showSection('calculator-section',this)">৫. ক্যালকুলেটর</li>
@@ -153,6 +156,9 @@ small{font-size:11px;line-height:1.35;overflow-wrap:break-word}
 </div>
 <div class="main-content">
     <div class="container">
+        <div class="top-refresh-box">
+            <button type="button" class="top-refresh-btn" onclick="window.location.href='./index.html?v=' + new Date().getTime();">🔄 রিফ্রেশ / মূল ড্যাশবোর্ড</button>
+        </div>
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
             <span id="user-role-badge" style="background:rgba(56,189,248,0.2);color:var(--accent-cyan);padding:4px 12px;border-radius:8px;font-size:12px;font-weight:bold;overflow-wrap:break-word;">মোড: লোডিং...</span>
             <button id="auth-toggle-btn" class="btn-msg" style="padding:6px 14px;font-size:12px;margin:0;" onclick="handleAuthAction()">লগইন / মোড পরিবর্তন</button>
